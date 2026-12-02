@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
 import OfferSection from '../components/OfferSection.astro';
 import GraniteShowcase from '../components/GraniteShowcase.astro';
 import GallerySection from '../components/GallerySection';
@@ -11,15 +10,38 @@ import ContactSection from '../components/ContactSection.astro';
 import Footer from '../components/Footer.astro';
 import MobileStickyBar from '../components/MobileStickyBar.astro';
 import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
+import { COMPANY } from '../data/company';
+import { GRANITES } from '../data/granites';
 ---
 
 <Layout>
   <Navbar />
-  <main>
-    <Hero />
-    <OfferSection />
-    <GraniteShowcase />
+  <main class="rygas-layout">
+    <section class="opening" aria-labelledby="opening-title">
+      <div class="opening-inner gallery-opening">
+        <div class="copy">
+          <p class="eyebrow">Kamieniarstwo Marcin Rygas · {COMPANY.foundedLabel}</p>
+          <h1 id="opening-title">Każdy kamień ma własny rysunek.</h1>
+          <p class="intro">Nagrobki, blaty i schody. Zobacz, jak materiał i wykończenie zmieniają charakter realizacji.</p>
+          <div class="actions">
+            <a class="primary" href="#realizacje">Zobacz realizacje</a>
+            <a class="secondary" href="#granity">Otwórz wzornik <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="sample-wall">
+          <img src="/images/hero-poster.jpg" alt="" width="1600" height="844" fetchpriority="high" />
+          <a href="#granity" class="sample-link">
+            <span class="sample-shade" style={{ background: GRANITES[0].textureStyle }}></span>
+            <span class="sample-shade" style={{ background: GRANITES[3].textureStyle }}></span>
+            <span class="sample-shade" style={{ background: GRANITES[4].textureStyle }}></span>
+            <span class="sample-caption">Jasne i ciemne granity <span aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
     <GallerySection client:load />
+    <GraniteShowcase />
+    <OfferSection />
     <ProcessStrip />
     <PricingCalculator client:load />
     <ContactSection />
@@ -28,3 +50,37 @@ import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
   <MobileStickyBar />
   <FloatingAdvisorWidget client:load />
 </Layout>
+
+<style>
+  .opening { border-bottom: 1px solid #cac5b9; }
+  .opening-inner { width: min(100%, 80rem); margin-inline: auto; padding-inline: clamp(1.25rem, 3.25vw, 2.5rem); }
+  .copy { min-width: 0; }
+  .eyebrow { margin-bottom: 0.85rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; }
+  .opening h1 { max-width: 14ch; font-size: clamp(2.8rem, 6vw, 5.65rem); line-height: 0.98; text-wrap: balance; }
+  .intro { max-width: 34rem; margin-top: 1.2rem; font-size: clamp(0.96rem, 1.4vw, 1.1rem); line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.65rem; }
+  .actions a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.66rem 1rem; font-size: 0.8rem; font-weight: 600; }
+  .primary:hover { opacity: 0.87; }
+  .secondary { border: 1px solid; }
+  .secondary:hover { text-decoration: underline; }
+  .actions a:focus-visible, .sample-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  :global(.rygas-layout > section:not(.opening), .rygas-layout > astro-island > section) { padding-block: clamp(3rem, 6.5vw, 6rem); }
+
+  .opening { background: #242e28; color: #f4f1e7; }
+  .gallery-opening { display: grid; align-items: end; gap: clamp(2rem, 5.5vw, 5rem); grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr); padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .opening .eyebrow, .opening .intro { color: #d3ddce; }
+  .opening h1 { font-size: clamp(2.8rem, 5.3vw, 5.25rem); }
+  .primary { background: #e1e9d8; color: #172019; }
+  .secondary { color: #f4f1e7; border-color: #819082; }
+  .sample-wall { min-width: 0; }
+  .sample-wall img { display: block; width: 100%; height: auto; aspect-ratio: 1.95; object-fit: cover; }
+  .sample-link { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 2px; }
+  .sample-shade { min-height: clamp(2rem, 4vw, 4rem); }
+  .sample-caption { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.75rem 0.25rem; color: #d3ddce; font-size: 0.75rem; }
+  :global(.rygas-layout #realizacje) { background: #eeeee4; }
+  :global(.rygas-layout #granity) { background: #e1e7db; }
+  :global(.rygas-layout #kontakt) { background: #e1e7db; }
+  @media (max-width: 47.99rem) {
+    .gallery-opening { grid-template-columns: 1fr; gap: 1.6rem; }
+  }
+</style>
