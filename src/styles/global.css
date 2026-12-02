@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-limestone: #F4F2EE;
+  --color-limestone-alt: #ECE9E2;
+  --color-graphite: #141414;
+  --color-graphite-muted: #55524C;
+  --color-bronze: #9E8259;
+  --color-hairline: #D8D4CC;
+  --color-rygas-red: #FF0000;
+  --color-rygas-black: #000000;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F4F2EE;
+    color: #141414;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #F4F2EE;
+    color: #141414;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: #9E8259;
+    color: #F4F2EE;
+  }
+}
+
+/* Subtelne architektoniczne tło wideo fallback (Margraf-inspired) */
+.hero-stone-backdrop {
+  background-color: #E7E3DA;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 25%, rgba(255, 255, 255, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 82% 72%, rgba(158, 130, 89, 0.14) 0%, transparent 60%),
+    linear-gradient(125deg, #EAE6DD 0%, #DCD7CC 48%, #E6E2D8 100%);
+}
+
+/* Delikatna faktura kamienia dla kadrów zastępczych */
+.stone-placeholder-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #D8D4CC;
+  background-color: #E8E4DB;
+}
+
+/* Subtelne wejście redakcyjne dla Hero (jednorazowe) */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Rysowana linia pod linkiem redakcyjnym */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background-color: currentColor;
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Cyfry tabelaryczne dla cen i wymiarów — zero skakania szerokości */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architektoniczne cięcie skośne dla navbaru RYGAS */
+.diag-cut-left {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 36px) 100%, 0 100%);
+}
+
+@keyframes navDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-drop-enter {
+  animation: navDropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Optyczne wykończenia kamienia w wzorniku */
+.stone-finish-overlay {
+  transition: opacity 0.4s ease, backdrop-filter 0.4s ease, background 0.4s ease;
+}
+
+[data-stone-finish="poler"] .stone-finish-overlay {
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 55%, rgba(255, 255, 255, 0.14) 100%);
+}
+
+[data-stone-finish="satyna"] .stone-finish-overlay {
+  background: rgba(244, 242, 238, 0.14);
+  backdrop-filter: contrast(0.92) saturate(0.92);
+}
+
+[data-stone-finish="plomieniowanie"] .stone-finish-overlay {
+  background-image: radial-gradient(rgba(20, 20, 20, 0.16) 1px, transparent 1px);
+  background-size: 4px 4px;
+  backdrop-filter: contrast(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-enter {
+    animation: none;
+  }
+  .animate-ping {
+    animation: none;
+  }
+}

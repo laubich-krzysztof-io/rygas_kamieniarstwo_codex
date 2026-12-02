@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import OfferSection from '../components/OfferSection.astro';
+import GraniteShowcase from '../components/GraniteShowcase.astro';
+import GallerySection from '../components/GallerySection';
+import ProcessStrip from '../components/ProcessStrip.astro';
+import PricingCalculator from '../components/PricingCalculator';
+import ContactSection from '../components/ContactSection.astro';
+import Footer from '../components/Footer.astro';
+import MobileStickyBar from '../components/MobileStickyBar.astro';
+import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
+---
+
+<Layout>
+  <Navbar />
+  <main>
+    <Hero />
+    <OfferSection />
+    <GraniteShowcase />
+    <GallerySection client:load />
+    <ProcessStrip />
+    <PricingCalculator client:load />
+    <ContactSection />
+  </main>
+  <Footer />
+  <MobileStickyBar />
+  <FloatingAdvisorWidget client:load />
+</Layout>

@@ -1,0 +1,55 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Rozmowa i dobór kamienia',
+    description:
+      'Omawiamy formę, styl oraz oglądamy płyty granitowe na żywo w pracowni w Pasieczniku.',
+  },
+  {
+    number: '02',
+    title: 'Bezpłatny pomiar na miejscu',
+    description:
+      'Przyjeżdżamy na cmentarz lub budowę w całym regionie, aby dokładnie wymierzyć i potwierdzić cenę.',
+  },
+  {
+    number: '03',
+    title: 'Montaż i gwarancja',
+    description:
+      'Wykonujemy obróbkę, fundamentowanie oraz własny transport i montaż z gwarancją trwałości.',
+  },
+];
+---
+
+<section aria-label="Proces współpracy" class="border-b border-hairline bg-limestone-alt/55 py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-6 md:px-10">
+    <div class="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-baseline">
+      <p class="text-xs font-medium tracking-[0.22em] uppercase text-bronze">
+        Jak pracujemy
+      </p>
+      <p class="text-sm text-graphite-muted">
+        Od pierwszej rozmowy do gotowego montażu — trzy spokojne etapy.
+      </p>
+    </div>
+
+    <ol class="grid grid-cols-1 border-t border-hairline md:grid-cols-3">
+      {steps.map((step, index) => (
+        <li
+          class={`pt-8 pb-4 md:py-10 ${
+            index > 0 ? 'border-t border-hairline md:border-t-0 md:border-l md:pl-10' : ''
+          } ${index < steps.length - 1 ? 'md:pr-10' : ''}`}
+        >
+          <span class="block text-xs font-medium tracking-[0.2em] text-bronze">
+            {step.number}
+          </span>
+          <h3 class="mt-3 font-serif text-2xl text-graphite md:text-[1.75rem]">
+            {step.title}
+          </h3>
+          <p class="mt-3 text-base leading-relaxed text-graphite-muted">
+            {step.description}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import RygasNavbar from './RygasNavbar';
+---
+
+<header class="sticky top-0 z-40 border-b border-hairline bg-limestone/95 text-graphite backdrop-blur-sm">
+  <!-- Bezszwowe przedłużenie czerwonego tła do samej lewej krawędzi ekranu na szerokich monitorach -->
+  <div
+    aria-hidden="true"
+    style="background-color: #FF0000; width: max(0px, calc(50% - 36rem));"
+    class="pointer-events-none absolute inset-y-0 left-0"
+  ></div>
+
+  <RygasNavbar client:load />
+
+  <!-- Subtelny wskaźnik postępu czytania -->
+  <div
+    id="scroll-progress-bar"
+    aria-hidden="true"
+    style="background-color: #FF0000;"
+    class="pointer-events-none absolute bottom-0 left-0 z-20 h-[2px] w-full origin-left scale-x-0 transition-transform duration-75"
+  ></div>
+</header>
+
+<script>
+  const progressBar = document.getElementById('scroll-progress-bar');
+  if (progressBar) {
+    const updateProgress = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  }
+</script>

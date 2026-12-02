@@ -1,0 +1,21 @@
+---
+import { COMPANY } from '../data/company';
+---
+
+<div
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-hairline bg-limestone md:hidden"
+  aria-label="Szybki kontakt mobilny"
+>
+  <a
+    href={COMPANY.phoneHref}
+    class="flex items-center justify-center border-r border-hairline py-4 text-xs font-medium tracking-[0.14em] uppercase text-graphite"
+  >
+    Zadzwoń: {COMPANY.phone}
+  </a>
+  <a
+    href="#wycena"
+    class="flex items-center justify-center bg-graphite py-4 text-xs font-medium tracking-[0.14em] uppercase text-limestone"
+  >
+    Wstępna wycena
+  </a>
+</div>

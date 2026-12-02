@@ -1,0 +1,95 @@
+---
+const pillars = [
+  {
+    number: '01',
+    title: 'Kamieniarstwo nagrobne',
+    subtitle: 'Trwałość formy i spokój proporcji',
+    description:
+      'Projektujemy i wykonujemy nagrobki o klasycznych oraz współczesnych liniach. Każdy blok granitu dobieramy pod kątem zwartości struktury i odporności na podgórski klimat, dbając o precyzję fazowania, liternictwo oraz solidne fundamentowanie na cmentarzu.',
+    scope: 'Nagrobki pojedyncze · podwójne · grobowce rodzinne · urnowe · liternictwo i montaż',
+    ctaLabel: 'Wyceń nagrobek',
+    ctaHref: '#wycena',
+    image: '/images/oferta-nagrobki.jpg',
+    texture:
+      'radial-gradient(circle at 24% 28%, rgba(255,255,255,0.28) 0%, transparent 48%), linear-gradient(145deg, #d8d4cc 0%, #c4bfb5 58%, #b3ada1 100%)',
+  },
+  {
+    number: '02',
+    title: 'Blaty, schody i parapety',
+    subtitle: 'Kamień naturalny w architekturze domu',
+    description:
+      'Wykonujemy elementy budowlane i wnętrzarskie docinane na dokładny wymiar po osobistym pomiarze. Naturalny granit zapewnia wieloletnią odporność na zarysowania, wysoką temperaturę i wilgoć — zarówno w polerowanych kuchniach, jak i na płomieniowanych schodach zewnętrznych.',
+    scope: 'Blaty kuchenne z wyspą · schody zewnętrzne i wewnętrzne · parapety · okładziny kominkowe',
+    ctaLabel: 'Wyceń blaty lub schody',
+    ctaHref: '#wycena',
+    image: '/images/oferta-architektura.jpg',
+    texture:
+      'radial-gradient(circle at 72% 24%, rgba(255,255,255,0.08) 0%, transparent 45%), linear-gradient(145deg, #4b4c4f 0%, #303134 58%, #202123 100%)',
+  },
+];
+---
+
+<section id="oferta" class="border-b border-hairline py-28 lg:py-36">
+  <div class="mx-auto max-w-7xl px-6 md:px-10">
+    <div class="mb-20 max-w-2xl">
+      <p class="mb-4 text-xs font-medium tracking-[0.22em] uppercase text-bronze">
+        Zakres prac pracowni
+      </p>
+      <h2 class="font-serif text-4xl leading-[1.08] text-graphite md:text-5xl lg:text-[3.5rem]">
+        Dwa filary rzemiosła w naturalnym granicie
+      </h2>
+    </div>
+
+    <div class="space-y-24 lg:space-y-32">
+      {pillars.map((pillar, index) => {
+        const isReversed = index % 2 === 1;
+        return (
+          <article class="grid items-center gap-10 border-t border-hairline pt-12 lg:grid-cols-12 lg:gap-16 lg:pt-16">
+            <div
+              class={`group stone-placeholder-frame aspect-[16/10] w-full lg:col-span-7 ${
+                isReversed ? 'lg:order-2' : 'lg:order-1'
+              }`}
+              style={`background: ${pillar.texture}`}
+            >
+              <img
+                src={pillar.image}
+                alt={pillar.title}
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                loading="lazy"
+                onerror="this.style.display='none'"
+              />
+            </div>
+
+            <div class={`lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
+              <p class="text-xs font-medium tracking-[0.2em] uppercase text-bronze">
+                {pillar.number} · {pillar.subtitle}
+              </p>
+
+              <h3 class="mt-4 font-serif text-3xl leading-[1.1] text-graphite md:text-4xl lg:text-[2.75rem]">
+                {pillar.title}
+              </h3>
+
+              <p class="mt-6 text-base leading-relaxed text-graphite-muted">
+                {pillar.description}
+              </p>
+
+              <p class="mt-8 border-t border-hairline pt-5 text-sm leading-relaxed text-graphite">
+                {pillar.scope}
+              </p>
+
+              <div class="mt-8">
+                <a
+                  href={pillar.ctaHref}
+                  class="editorial-link text-xs font-medium tracking-[0.16em] uppercase text-graphite transition-colors hover:text-bronze"
+                >
+                  <span>{pillar.ctaLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>

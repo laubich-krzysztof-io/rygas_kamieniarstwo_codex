@@ -1,0 +1,31 @@
+export const COMPANY = {
+  brandShort: 'RYGAS',
+  brandSubtitle: 'Kamieniarstwo',
+  fullName: 'Kamieniarstwo Marcin Rygas',
+  foundedYear: 2004,
+  foundedLabel: 'od 2004 r.',
+  address: {
+    street: 'Pasiecznik 2',
+    postalCity: '59-623 Pasiecznik',
+    commune: 'gm. Lubomierz',
+    region: 'Dolny Śląsk',
+    full: 'Pasiecznik 2, 59-623 Pasiecznik (gm. Lubomierz)',
+  },
+  phone: '691 172 604',
+  phoneHref: 'tel:+48691172604',
+  hours: 'Ustalamy telefonicznie',
+  serviceArea: [
+    'Pasiecznik',
+    'Lubomierz',
+    'Gryfów Śląski',
+    'Lwówek Śląski',
+    'Jelenia Góra',
+    'Wleń',
+    'Świeradów-Zdrój',
+  ],
+  coordinates: {
+    lat: 50.949188,
+    lng: 15.584813,
+  },
+  plusCode: 'WHXM+MW Pasiecznik',
+} as const;
