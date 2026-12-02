@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GALLERY_ITEMS, type GalleryItem } from '../data/gallery';
 
 type FilterType = 'all' | 'nagrobki' | 'blaty-schody';
@@ -13,6 +13,7 @@ export default function GallerySection() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const filteredItems =
     activeFilter === 'all'
@@ -20,16 +21,13 @@ export default function GallerySection() {
       : GALLERY_ITEMS.filter((item) => item.filterGroup === activeFilter);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedItem(null);
-      }
-    };
-    if (selectedItem) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (selectedItem) dialogRef.current?.showModal();
   }, [selectedItem]);
+
+  const closePreview = () => {
+    dialogRef.current?.close();
+    setSelectedItem(null);
+  };
 
   const handleUseInCalculator = (item: GalleryItem) => {
     window.dispatchEvent(
@@ -43,10 +41,10 @@ export default function GallerySection() {
         },
       })
     );
-    setSelectedItem(null);
+    closePreview();
     const target = document.getElementById('wycena');
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ block: 'start' });
     }
   };
 
@@ -63,15 +61,14 @@ export default function GallerySection() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtr realizacji">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtr realizacji">
             {FILTERS.map((filter) => {
               const isActive = activeFilter === filter.id;
               return (
                 <button
                   key={filter.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => setActiveFilter(filter.id)}
                   className={`cursor-pointer border px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
                     isActive
@@ -99,7 +96,7 @@ export default function GallerySection() {
                 <button
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className="group block w-full cursor-pointer text-left focus:outline-none"
+                  className="group block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze"
                 >
                   <div
                     className={`stone-placeholder-frame ${aspectClass} w-full transition-colors group-hover:border-graphite`}
@@ -161,17 +158,19 @@ export default function GallerySection() {
 
       {/* Podgląd powiększenia (Lightbox) */}
       {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-graphite/80 p-4 backdrop-blur-xs md:p-8"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl overflow-auto overscroll-contain border border-hairline bg-limestone text-graphite backdrop:bg-graphite/80"
           aria-labelledby="lightbox-title"
-          onClick={() => setSelectedItem(null)}
+          onCancel={(event) => {
+            event.preventDefault();
+            closePreview();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closePreview();
+          }}
         >
-          <div
-            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-hairline bg-limestone p-6 md:p-10"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="p-4 sm:p-6 md:p-10">
             <div className="mb-6 flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <div>
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
@@ -186,7 +185,7 @@ export default function GallerySection() {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedItem(null)}
+                onClick={closePreview}
                 aria-label="Zamknij podgląd"
                 className="min-h-[44px] min-w-[44px] cursor-pointer border border-hairline px-3 py-1.5 text-lg leading-none text-graphite transition-colors hover:border-graphite hover:bg-graphite hover:text-limestone"
               >
@@ -240,7 +239,7 @@ export default function GallerySection() {
             <div className="mt-8 flex flex-wrap justify-end gap-4 border-t border-hairline pt-6">
               <button
                 type="button"
-                onClick={() => setSelectedItem(null)}
+                onClick={closePreview}
                 className="cursor-pointer border border-hairline px-6 py-3 text-xs font-medium tracking-[0.14em] uppercase text-graphite hover:border-graphite"
               >
                 Zamknij
@@ -254,7 +253,7 @@ export default function GallerySection() {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

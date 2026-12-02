@@ -8,7 +8,7 @@
   --color-limestone-alt: #ECE9E2;
   --color-graphite: #141414;
   --color-graphite-muted: #55524C;
-  --color-bronze: #9E8259;
+  --color-bronze: #795E3C;
   --color-hairline: #D8D4CC;
   --color-rygas-red: #FF0000;
   --color-rygas-black: #000000;
@@ -17,6 +17,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 73px;
     background-color: #F4F2EE;
     color: #141414;
     font-family: var(--font-sans);
@@ -29,7 +30,10 @@
     background-color: #F4F2EE;
     color: #141414;
     min-height: 100vh;
-    overflow-x: hidden;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   h1, h2, h3, h4 {
@@ -42,6 +46,14 @@
     background-color: #9E8259;
     color: #F4F2EE;
   }
+}
+
+@media (min-width: 40rem) {
+  html { scroll-padding-top: 83px; }
+}
+
+@media (min-width: 48rem) {
+  html { scroll-padding-top: 93px; }
 }
 
 /* Subtelne architektoniczne tło wideo fallback (Margraf-inspired) */
@@ -73,8 +85,10 @@
   }
 }
 
-.hero-enter {
-  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 /* Rysowana linia pod linkiem redakcyjnym */
@@ -151,9 +165,6 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .hero-enter {
-    animation: none;
   }
   .animate-ping {
     animation: none;

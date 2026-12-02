@@ -48,6 +48,35 @@ export default function FloatingAdvisorWidget() {
   const [pricePulse, setPricePulse] = useState(false);
   const prevPriceRef = useRef<string>(`${DEFAULT_CONTEXT.priceMin}-${DEFAULT_CONTEXT.priceMax}`);
   const chatBodyRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const closeAdvisor = () => {
+    dialogRef.current?.close();
+    setIsOpen(false);
+  };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
+    dialog.showModal();
+
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const updateViewport = () => {
+      if (viewport.scale !== 1) return;
+      dialog.style.setProperty('--chat-height', `${viewport.height}px`);
+      dialog.style.setProperty('--chat-top', `${viewport.offsetTop}px`);
+    };
+    updateViewport();
+    viewport.addEventListener('resize', updateViewport);
+    viewport.addEventListener('scroll', updateViewport);
+    return () => {
+      viewport.removeEventListener('resize', updateViewport);
+      viewport.removeEventListener('scroll', updateViewport);
+      dialog.style.removeProperty('--chat-height');
+      dialog.style.removeProperty('--chat-top');
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const body = chatBodyRef.current;
@@ -153,22 +182,14 @@ export default function FloatingAdvisorWidget() {
       }
     };
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
     window.addEventListener('rygas:calc-updated', onCalcUpdate);
     window.addEventListener('rygas:open-advisor', onOpenAdvisor);
     window.addEventListener('rygas:ask-about-stone', onAskAboutStone);
-    window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.removeEventListener('rygas:calc-updated', onCalcUpdate);
       window.removeEventListener('rygas:open-advisor', onOpenAdvisor);
       window.removeEventListener('rygas:ask-about-stone', onAskAboutStone);
-      window.removeEventListener('keydown', onKeyDown);
     };
   }, [context, messages, isLoading, isOpen]);
 
@@ -232,7 +253,7 @@ export default function FloatingAdvisorWidget() {
             </span>
           </span>
           <span className="max-w-0 overflow-hidden whitespace-nowrap border-l border-transparent text-left transition-all duration-300 ease-out group-hover:max-w-[250px] group-hover:border-bronze/40 group-hover:px-5 group-hover:py-4">
-            <span className="block text-[10px] tracking-[0.16em] uppercase text-bronze">
+            <span className="block text-[10px] tracking-[0.16em] uppercase text-[#CBB490]">
               Asystent AI pracowni
             </span>
             <span className="font-serif text-xl text-limestone">{hoverSubline}</span>
@@ -244,32 +265,28 @@ export default function FloatingAdvisorWidget() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        aria-label="Otwórz Doradcę AI"
-        className="fixed right-4 bottom-20 z-40 flex cursor-pointer items-center gap-2.5 border border-bronze bg-graphite px-4 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-limestone md:hidden"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        className="fixed right-4 bottom-20 z-40 flex min-h-11 cursor-pointer items-center gap-2.5 border border-bronze bg-graphite px-4 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-limestone md:hidden"
       >
         <span className="h-2 w-2 bg-bronze"></span>
         <span>Doradca AI</span>
       </button>
 
-      {/* Tło przy otwartym panelu */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-graphite/45 backdrop-blur-xs"
-          onClick={() => setIsOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
       {/* Wysuwany panel boczny (Drawer) z Doradcą AI */}
-      <aside
-        role="dialog"
-        aria-modal="true"
+      <dialog
+        ref={dialogRef}
         aria-label="Doradca AI Kamieniarstwo Marcin Rygas"
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col justify-between border-l border-graphite bg-limestone transition-transform duration-300 ease-out ${
-          isOpen ? 'translate-x-0' : 'pointer-events-none translate-x-full'
-        }`}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeAdvisor();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeAdvisor();
+        }}
+        className="fixed top-[var(--chat-top,0px)] right-0 bottom-auto left-auto m-0 h-[var(--chat-height,100dvh)] max-h-none w-full max-w-md flex-col overflow-y-auto overscroll-contain border-l border-graphite bg-limestone text-graphite open:flex backdrop:bg-graphite/45"
       >
-        <div className="border-b border-hairline px-6 py-5">
+        <div className="shrink-0 border-b border-hairline px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <div
@@ -289,7 +306,7 @@ export default function FloatingAdvisorWidget() {
 
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
+              onClick={closeAdvisor}
               aria-label="Zamknij Doradcę AI"
               className="min-h-[44px] min-w-[44px] cursor-pointer border border-hairline px-3 py-1.5 text-lg leading-none text-graphite transition-colors hover:border-graphite hover:bg-graphite hover:text-limestone"
             >
@@ -307,7 +324,7 @@ export default function FloatingAdvisorWidget() {
             </span>
             <a
               href="#wycena"
-              onClick={() => setIsOpen(false)}
+              onClick={closeAdvisor}
               className="tabular-nums border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite hover:border-graphite"
             >
               {formatCurrency(context.priceMin)} – {formatCurrency(context.priceMax)}
@@ -315,7 +332,7 @@ export default function FloatingAdvisorWidget() {
           </div>
         </div>
 
-        <div ref={chatBodyRef} className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+        <div ref={chatBodyRef} className="min-h-16 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6">
           <div>
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <p className="text-[11px] tracking-[0.16em] uppercase text-graphite-muted">
@@ -363,14 +380,14 @@ export default function FloatingAdvisorWidget() {
                     <p className="mb-1 text-[11px] font-medium tracking-[0.14em] uppercase text-bronze">
                       {msg.role === 'user' ? 'Twoje pytanie' : 'Doradca pracowni Rygas'}
                     </p>
-                    <p className="whitespace-pre-line text-sm leading-relaxed">{msg.content}</p>
+                    <p className="whitespace-pre-line wrap-anywhere text-sm leading-relaxed">{msg.content}</p>
                   </div>
 
                   {isLastAssistant && (
                     <div className="mt-2.5 flex flex-wrap gap-4 pl-4 text-[11px] tracking-[0.12em] uppercase">
                       <a
                         href="#wycena"
-                        onClick={() => setIsOpen(false)}
+                        onClick={closeAdvisor}
                         className="text-graphite underline hover:text-bronze"
                       >
                         Dopasuj w wycenie →
@@ -408,7 +425,7 @@ export default function FloatingAdvisorWidget() {
           )}
         </div>
 
-        <div className="border-t border-hairline bg-limestone p-5">
+        <div className="shrink-0 border-t border-hairline bg-limestone p-4 sm:p-5">
           <form onSubmit={handleSubmit}>
             <label htmlFor="drawer-ai-input" className="sr-only">
               Zadaj pytanie Doradcy AI
@@ -421,22 +438,22 @@ export default function FloatingAdvisorWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isLoading}
                 placeholder="Wpisz pytanie o kamień lub montaż..."
-                className="flex-1 border border-hairline bg-limestone px-4 py-3 text-sm text-graphite focus:border-graphite focus:outline-none disabled:opacity-60"
+                className="min-w-0 flex-1 border border-hairline bg-limestone px-3 py-3 text-base text-graphite focus:border-graphite focus:outline-none disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="cursor-pointer border border-graphite bg-graphite px-5 py-3 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze disabled:cursor-not-allowed disabled:opacity-50"
+                className="shrink-0 cursor-pointer border border-graphite bg-graphite px-3 py-3 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze disabled:cursor-not-allowed disabled:opacity-50 sm:px-5"
               >
                 {isLoading ? '…' : 'Zapytaj'}
               </button>
             </div>
           </form>
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-graphite-muted">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-graphite-muted">
             <a
               href="#wycena"
-              onClick={() => setIsOpen(false)}
+              onClick={closeAdvisor}
               className="tracking-[0.1em] uppercase hover:text-graphite"
             >
               Przejdź do wyceny ↑
@@ -449,7 +466,7 @@ export default function FloatingAdvisorWidget() {
             </a>
           </div>
         </div>
-      </aside>
+      </dialog>
     </>
   );
 }

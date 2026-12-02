@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { COMPANY } from '../data/company';
 import {
   GALLERY_ITEMS,
@@ -30,6 +30,8 @@ const formatCurrency = (value: number) =>
 
 export default function PricingCalculator() {
   const [step, setStep] = useState<StepNumber>(1);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const focusNextStep = useRef(false);
   const [category, setCategory] = useState<RealizationCategory>('nagrobki');
   const [sizeId, setSizeId] = useState<string>(SIZE_OPTIONS.nagrobki[0].id);
   const [style, setStyle] = useState<RealizationStyle>('klasyczny');
@@ -43,6 +45,20 @@ export default function PricingCalculator() {
   const [clientCity, setClientCity] = useState('');
   const [clientNote, setClientNote] = useState('');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+
+  const goToStep = (nextStep: StepNumber) => {
+    if (nextStep === step) return;
+    focusNextStep.current = true;
+    setStep(nextStep);
+  };
+
+  useEffect(() => {
+    const heading = stepHeading.current;
+    if (!focusNextStep.current || !heading) return;
+    focusNextStep.current = false;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  }, [step]);
 
   const handleCategoryChange = (nextCategory: RealizationCategory) => {
     setCategory(nextCategory);
@@ -212,8 +228,8 @@ export default function PricingCalculator() {
                 key={item.num}
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
-                onClick={() => setStep(item.num)}
-                className={`cursor-pointer border-r border-b border-hairline px-3 py-3.5 text-left transition-colors sm:px-5 sm:py-4 ${
+                onClick={() => goToStep(item.num)}
+                className={`cursor-pointer border-r border-b border-hairline px-1 py-3.5 text-center transition-colors sm:px-5 sm:py-4 sm:text-left ${
                   isCurrent
                     ? 'bg-graphite text-limestone'
                     : isPast
@@ -221,11 +237,11 @@ export default function PricingCalculator() {
                     : 'bg-limestone text-graphite-muted hover:text-graphite'
                 }`}
               >
-                <span className="block text-[10px] tracking-[0.14em] uppercase opacity-75 sm:text-[11px]">
+                <span className="block text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
                   0{item.num}
                 </span>
                 <span className="mt-0.5 hidden font-serif text-xl sm:block">{item.label}</span>
-                <span className="mt-0.5 block font-serif text-base sm:hidden">
+                <span className="mt-0.5 block font-serif text-sm sm:hidden">
                   {item.shortLabel}
                 </span>
               </button>
@@ -239,7 +255,7 @@ export default function PricingCalculator() {
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-serif text-3xl text-graphite">
+                  <h3 ref={stepHeading} tabIndex={-1} className="font-serif text-3xl text-graphite">
                     1. Wybierz rodzaj realizacji
                   </h3>
                   <p className="mt-2 text-base text-graphite-muted">
@@ -290,7 +306,7 @@ export default function PricingCalculator() {
                 <div className="pt-4">
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(2)}
                     className="cursor-pointer border border-graphite bg-graphite px-8 py-4 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze"
                   >
                     Dalej: Gabaryt i styl →
@@ -302,7 +318,7 @@ export default function PricingCalculator() {
             {step === 2 && (
               <div className="space-y-8">
                 <div>
-                  <h3 className="font-serif text-3xl text-graphite">
+                  <h3 ref={stepHeading} tabIndex={-1} className="font-serif text-3xl text-graphite">
                     2. Określ gabaryt i styl
                   </h3>
                   <p className="mt-2 text-base text-graphite-muted">
@@ -380,14 +396,14 @@ export default function PricingCalculator() {
                 <div className="flex flex-wrap justify-between gap-4 pt-4">
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    onClick={() => goToStep(1)}
                     className="cursor-pointer border border-hairline px-6 py-4 text-xs font-medium tracking-[0.14em] uppercase text-graphite hover:border-graphite"
                   >
                     ← Wstecz
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(3)}
+                    onClick={() => goToStep(3)}
                     className="cursor-pointer border border-graphite bg-graphite px-8 py-4 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze"
                   >
                     Dalej: Kamień i dodatki →
@@ -399,7 +415,7 @@ export default function PricingCalculator() {
             {step === 3 && (
               <div className="space-y-8">
                 <div>
-                  <h3 className="font-serif text-3xl text-graphite">
+                  <h3 ref={stepHeading} tabIndex={-1} className="font-serif text-3xl text-graphite">
                     3. Wybierz odcień kamienia i dodatki
                   </h3>
                   <p className="mt-2 text-base text-graphite-muted">
@@ -514,14 +530,14 @@ export default function PricingCalculator() {
                 <div className="flex flex-wrap justify-between gap-4 pt-4">
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(2)}
                     className="cursor-pointer border border-hairline px-6 py-4 text-xs font-medium tracking-[0.14em] uppercase text-graphite hover:border-graphite"
                   >
                     ← Wstecz
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(4)}
+                    onClick={() => goToStep(4)}
                     className="cursor-pointer border border-graphite bg-graphite px-8 py-4 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze"
                   >
                     Zobacz wynik wyceny →
@@ -533,9 +549,9 @@ export default function PricingCalculator() {
             {step === 4 && (
               <div className="space-y-12">
                 <div className="border-l-2 border-bronze bg-limestone-alt p-7 md:p-8">
-                  <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
+                  <h3 ref={stepHeading} tabIndex={-1} className="font-sans text-xs font-medium tracking-[0.18em] uppercase text-bronze">
                     Orientacyjny koszt brutto
-                  </p>
+                  </h3>
                   <p className="mt-3 font-serif text-4xl text-graphite md:text-5xl">
                     {formatCurrency(priceRange.min)} – {formatCurrency(priceRange.max)}
                   </p>
@@ -698,7 +714,7 @@ export default function PricingCalculator() {
                       <div className="flex flex-wrap items-center justify-between gap-4 pt-2 sm:col-span-2">
                         <button
                           type="button"
-                          onClick={() => setStep(3)}
+                          onClick={() => goToStep(3)}
                           className="cursor-pointer border border-hairline px-6 py-4 text-xs font-medium tracking-[0.14em] uppercase text-graphite hover:border-graphite"
                         >
                           ← Wstecz

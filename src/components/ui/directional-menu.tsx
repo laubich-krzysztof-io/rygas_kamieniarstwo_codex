@@ -225,7 +225,7 @@ function useFocusTrap({
       document.removeEventListener("keydown", onKeyDown);
 
       if (previouslyFocused && document.contains(previouslyFocused)) {
-        previouslyFocused.focus();
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
   }, [active, containerRef, initialFocusRef]);
@@ -915,7 +915,7 @@ function MobileDirectionalMenu({ items }: { items: DirectionalMenuItem[] }) {
         ref={toggleButtonRef}
         type="button"
         onClick={onToggleMenu}
-        className="flex h-10 w-10 cursor-pointer items-center justify-center border border-hairline bg-limestone text-graphite outline-none transition-colors duration-200 hover:border-graphite focus-visible:ring-2 focus-visible:ring-bronze motion-reduce:transition-none"
+        className="flex size-11 cursor-pointer items-center justify-center border border-hairline bg-limestone text-graphite outline-none transition-colors duration-200 hover:border-graphite focus-visible:ring-2 focus-visible:ring-bronze motion-reduce:transition-none"
         aria-expanded={isMenuOpen}
         aria-controls={panelId}
         aria-label={isMenuOpen ? "Zamknij menu" : "Otwórz menu"}
@@ -933,7 +933,7 @@ function MobileDirectionalMenu({ items }: { items: DirectionalMenuItem[] }) {
         }}
         className={`absolute inset-x-3 top-[calc(100%+8px)] z-50 overflow-hidden border bg-limestone text-graphite shadow-xl transition-all duration-300 ease-in-out motion-reduce:transition-none ${
           isMenuOpen
-            ? "max-h-[80vh] overflow-y-auto border-hairline p-4 opacity-100"
+            ? "max-h-[calc(100dvh-var(--nav-height)-1.5rem)] overflow-y-auto overscroll-contain border-hairline p-4 opacity-100"
             : "pointer-events-none max-h-0 border-transparent p-0 opacity-0"
         }`}
       >
@@ -1040,7 +1040,7 @@ export default function DirectionalMenu({
 
   return (
     <div
-      className={`relative z-10 mx-auto flex min-h-[72px] w-full max-w-7xl items-stretch justify-between sm:min-h-[82px] md:min-h-[92px] ${className}`}
+      className={`relative z-10 mx-auto flex min-h-(--nav-height) w-full max-w-7xl items-stretch justify-between [--nav-height:72px] sm:[--nav-height:82px] md:[--nav-height:92px] ${className}`}
     >
       <div className="flex shrink-0 items-stretch">{logo}</div>
 

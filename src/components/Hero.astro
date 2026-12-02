@@ -9,20 +9,22 @@ const heroIndex = [
 ];
 ---
 
-<section class="relative flex min-h-screen flex-col justify-between border-b border-hairline hero-stone-backdrop overflow-hidden">
-  <!-- Wideo z fakturą kamienia (/images/hero.mp4) z kadrem startowym -->
-  <video
+<section class="relative flex min-h-svh flex-col justify-between border-b border-hairline hero-stone-backdrop overflow-hidden">
+  <img
+    src="/images/hero-poster.jpg"
+    alt=""
+    fetchpriority="high"
     class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85 contrast-115 saturate-105"
-    poster="/images/hero-poster.jpg"
-    preload="metadata"
-    autoplay
+  />
+  <video
+    id="hero-video"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 contrast-115 saturate-105"
+    preload="none"
     muted
     loop
     playsinline
     aria-hidden="true"
-  >
-    <source src="/images/hero.mp4" type="video/mp4" />
-  </video>
+  ></video>
 
   <!-- Delikatniejszy gradient: mocniej eksponuje rysunek kamienia w górnej i środkowej części kadru -->
   <div
@@ -88,3 +90,28 @@ const heroIndex = [
     </nav>
   </div>
 </section>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('#hero-video');
+  if (video) {
+    const canPlay = window.matchMedia(
+      '(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+    );
+    const updateVideo = async () => {
+      if (!canPlay.matches) {
+        video.pause();
+        video.classList.replace('opacity-85', 'opacity-0');
+        return;
+      }
+      if (!video.getAttribute('src')) video.src = '/images/hero.mp4';
+      try {
+        await video.play();
+        if (canPlay.matches) video.classList.replace('opacity-0', 'opacity-85');
+      } catch {
+        // The still image remains visible if playback is unavailable.
+      }
+    };
+    canPlay.addEventListener('change', updateVideo);
+    void updateVideo();
+  }
+</script>
