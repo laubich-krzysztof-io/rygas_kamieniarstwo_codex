@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
 import OfferSection from '../components/OfferSection.astro';
 import GraniteShowcase from '../components/GraniteShowcase.astro';
 import GallerySection from '../components/GallerySection';
@@ -11,16 +10,33 @@ import ContactSection from '../components/ContactSection.astro';
 import Footer from '../components/Footer.astro';
 import MobileStickyBar from '../components/MobileStickyBar.astro';
 import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
+import { COMPANY } from '../data/company';
 ---
 
 <Layout>
   <Navbar />
-  <main>
-    <Hero />
+  <main class="rygas-layout">
+    <section class="opening" aria-labelledby="opening-title">
+      <div class="opening-inner split">
+        <div class="copy">
+          <p class="eyebrow">Pasiecznik · {COMPANY.foundedLabel}</p>
+          <h1 id="opening-title">Kamień w rękach rzemieślnika.</h1>
+          <p class="intro">W pracowni Marcina Rygasa powstają nagrobki, blaty, schody i parapety z naturalnego granitu.</p>
+          <div class="actions">
+            <a class="primary" href="#oferta">Poznaj ofertę</a>
+            <a class="secondary" href="#wycena">Oblicz wstępną wycenę <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="slab">
+          <img src="/images/hero-poster.jpg" alt="" width="1600" height="844" fetchpriority="high" />
+          <figcaption>Naturalny granit <span>Dolny Śląsk</span></figcaption>
+        </figure>
+      </div>
+    </section>
     <OfferSection />
+    <ProcessStrip />
     <GraniteShowcase />
     <GallerySection client:load />
-    <ProcessStrip />
     <PricingCalculator client:load />
     <ContactSection />
   </main>
@@ -28,3 +44,34 @@ import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
   <MobileStickyBar />
   <FloatingAdvisorWidget client:load />
 </Layout>
+
+<style>
+  .opening { border-bottom: 1px solid #cac5b9; }
+  .opening-inner { width: min(100%, 80rem); margin-inline: auto; padding-inline: clamp(1.25rem, 3.25vw, 2.5rem); }
+  .copy { min-width: 0; }
+  .eyebrow { margin-bottom: 0.85rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; }
+  .opening h1 { max-width: 14ch; font-size: clamp(2.8rem, 6vw, 5.65rem); line-height: 0.98; text-wrap: balance; }
+  .intro { max-width: 34rem; margin-top: 1.2rem; font-size: clamp(0.96rem, 1.4vw, 1.1rem); line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.65rem; }
+  .actions a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.66rem 1rem; font-size: 0.8rem; font-weight: 600; }
+  .primary:hover { opacity: 0.87; }
+  .secondary { border: 1px solid; }
+  .secondary:hover { text-decoration: underline; }
+  .actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  :global(.rygas-layout > section:not(.opening), .rygas-layout > astro-island > section) { padding-block: clamp(3rem, 6.5vw, 6rem); }
+
+  .opening { background: #e9e5db; color: #242520; }
+  .split { display: grid; align-items: center; gap: clamp(2rem, 5vw, 5.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr); padding-block: clamp(2.5rem, 5.5vw, 5.5rem); }
+  .slab { margin: 0; border-top: 4px solid #a13224; }
+  .slab img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+  .slab figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.75rem; border-bottom: 1px solid #b5ada0; color: #49463e; font-size: 0.75rem; }
+  .primary { background: #292b23; color: #f7f5ec; }
+  .secondary { color: #292b23; border-color: #928676; }
+  :global(.rygas-layout #oferta) { background: #f7f5ef; }
+  :global(.rygas-layout > section[aria-label="Proces współpracy"]) { background: #dfdfd1; padding-block: clamp(2.5rem, 5vw, 4rem); }
+  :global(.rygas-layout #wycena) { background: #e9e5db; }
+  @media (max-width: 47.99rem) {
+    .split { grid-template-columns: 1fr; gap: 1.75rem; }
+    .slab img { aspect-ratio: 16 / 8; }
+  }
+</style>
