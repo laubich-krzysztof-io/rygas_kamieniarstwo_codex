@@ -1,30 +1,25 @@
 ---
-const photos = [
-  { id: 'hero', alt: 'Ciemny kamienny blat na tle drewna w kuchni' },
-  { id: 'kuchnia', alt: 'Jasna wyspa kuchenna z użyłkowanym kamiennym bokiem' },
-  { id: 'schody', alt: 'Światło i cień na szarych kamiennych stopniach' },
-  { id: 'lazienka', alt: 'Użyłkowany blat przy umywalce na tle ciepłej okładziny' },
-];
+const cover = 'hero';
+const following = ['kuchnia', 'schody', 'lazienka', 'podloga'];
 const srcSet = (id: string) => [480, 960, 1600]
   .map(width => `/images/katalog/${id}-${width}.webp ${width}w`).join(', ');
-const [cover, ...following] = photos;
-const filmStep = 100 / (photos.length + 1);
 ---
 <section class="catalog-hero" aria-labelledby="catalog-hero-title">
-  <div class="catalog-hero__film" style={`--film-end: -${photos.length * 100}%; --film-one: -${filmStep}%; --film-two: -${filmStep * 2}%; --film-three: -${filmStep * 3}%`}>
-    <picture data-frame={cover.id}>
-      <source media="(max-width: 430px)" srcset={`/images/katalog/${cover.id}-480.webp`} />
-      <img src={`/images/katalog/${cover.id}-960.webp`} srcset={srcSet(cover.id)}
-        sizes="100vw" width="1600" height="1067" fetchpriority="high" alt={cover.alt} />
+  <div class="catalog-hero__slides">
+    <picture data-frame={cover} style="--frame-index: 0">
+      <source media="(max-width: 430px)" srcset={`/images/katalog/${cover}-480.webp`} />
+      <img src={`/images/katalog/${cover}-960.webp`} srcset={srcSet(cover)}
+        sizes="100vw" width="1600" height="1067" fetchpriority="high"
+        alt="Ciemny kamienny blat na tle drewna w kuchni" />
     </picture>
   </div>
   <template data-following-frames>
-    {[...following, cover].map((photo, index) => (
-      <picture data-frame={photo.id} aria-hidden={index === following.length ? 'true' : undefined}>
-        <source media="(max-width: 430px)" srcset={`/images/katalog/${photo.id}-480.webp`} />
-        <img src={`/images/katalog/${photo.id}-960.webp`} srcset={srcSet(photo.id)}
+    {following.map((photo, index) => (
+      <picture data-frame={photo} style={`--frame-index: ${index + 1}`}>
+        <source media="(max-width: 430px)" srcset={`/images/katalog/${photo}-480.webp`} />
+        <img src={`/images/katalog/${photo}-960.webp`} srcset={srcSet(photo)}
           sizes="100vw" width="1600" height="1067" decoding="async" fetchpriority="low"
-          alt={index === following.length ? '' : photo.alt} />
+          alt="" />
       </picture>
     ))}
   </template>
@@ -36,14 +31,15 @@ const filmStep = 100 / (photos.length + 1);
 </section>
 <style>
   .catalog-hero { position:relative; isolation:isolate; overflow:clip; display:grid; align-items:end; min-height:340px; height:clamp(340px,56svh,680px); background:#38342c; color:white; }
-  .catalog-hero__film, .catalog-hero::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
-  .catalog-hero__film { display:flex; --film-duration: 14.4s; }
-  .catalog-hero picture { display:block; flex:0 0 100%; height:100%; min-width:0; }
+  .catalog-hero__slides, .catalog-hero::after { position:absolute; inset:0; z-index:-1; }
+  .catalog-hero picture { display:block; position:absolute; inset:0; opacity:0; }
+  .catalog-hero [data-frame="hero"] { opacity:1; }
   .catalog-hero img { display:block; width:100%; height:100%; object-fit:cover; }
   [data-frame="hero"] img { object-position:50% 85%; }
   [data-frame="kuchnia"] img { object-position:52% 64%; }
   [data-frame="schody"] img { object-position:50% 60%; }
   [data-frame="lazienka"] img { object-position:50% 72%; }
+  [data-frame="podloga"] img { object-position:50% 87%; }
   .catalog-hero::after { content:""; background:linear-gradient(90deg,rgba(17,17,14,.40),transparent 74%),linear-gradient(0deg,rgba(13,15,12,.72),transparent 76%); pointer-events:none; }
   .catalog-hero__copy { width:min(100%,108rem); margin-inline:auto; padding:2rem var(--catalog-gutter) clamp(2.4rem,4.6vw,5rem); }
   .catalog-hero__copy p { font-size:clamp(.72rem,.85vw,.84rem); letter-spacing:.075em; font-weight:500; }
@@ -59,32 +55,30 @@ const filmStep = 100 / (photos.length + 1);
     .catalog-hero__copy { padding-bottom:1.65rem; }
     .catalog-hero__copy p { font-size:.67rem; }
   }
-  @keyframes hero-film-left {
-    0% { transform:translateX(0); }
-    18.056% { transform:translateX(0); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
-    25% { transform:translateX(var(--film-one)); }
-    43.056% { transform:translateX(var(--film-one)); }
-    50% { transform:translateX(var(--film-two)); }
-    68.056% { transform:translateX(var(--film-two)); }
-    75% { transform:translateX(var(--film-three)); }
-    93.056% { transform:translateX(var(--film-three)); }
-    100% { transform:translateX(var(--film-end)); }
+  /* Keep the outgoing photo opaque beneath the next photo until the fade ends. */
+  @keyframes hero-crossfade {
+    0% { opacity:0; z-index:1; animation-timing-function:ease-in-out; }
+    4.705882% { opacity:1; z-index:1; animation-timing-function:steps(1, end); }
+    20% { opacity:1; z-index:0; animation-timing-function:steps(1, end); }
+    24.705882%, 100% { opacity:0; z-index:0; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    :global(html[data-motion-ready]) .catalog-hero[data-film-ready] .catalog-hero__film {
-      animation:hero-film-left var(--film-duration) linear infinite;
+    :global(html[data-motion-ready]) .catalog-hero[data-slides-ready] picture {
+      /* Five intervals of 3.4s. Start on the fully visible first photo. */
+      animation:hero-crossfade 17s linear infinite;
+      animation-delay:calc(-17.8s + 3.4s * var(--frame-index));
       animation-play-state:paused;
     }
-    :global(html[data-motion-ready]:not([data-motion-paused])) .catalog-hero[data-film-ready][data-in-view] .catalog-hero__film {
+    :global(html[data-motion-ready]:not([data-motion-paused])) .catalog-hero[data-slides-ready][data-in-view] picture {
       animation-play-state:running;
     }
   }
 </style>
 <script>
   const hero = document.querySelector<HTMLElement>('.catalog-hero');
-  const film = hero?.querySelector<HTMLElement>('.catalog-hero__film');
+  const slides = hero?.querySelector<HTMLElement>('.catalog-hero__slides');
   const template = hero?.querySelector<HTMLTemplateElement>('[data-following-frames]');
-  if (hero && film && template) {
+  if (hero && slides && template) {
     const root = document.documentElement;
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     let inView = false;
@@ -96,14 +90,14 @@ const filmStep = 100 / (photos.length + 1);
           root.hasAttribute('data-motion-paused') || !template.content.childElementCount) return;
 
       const frames = Array.from(template.content.querySelectorAll('img'));
-      film.append(template.content);
+      slides.append(template.content);
       Promise.all(frames.map(image => image.decode()))
-        .then(() => hero.setAttribute('data-film-ready', ''))
+        .then(() => hero.setAttribute('data-slides-ready', ''))
         .catch(() => { /* Keep the cover if a photograph cannot load. */ });
     };
 
     // Load the additional photographs after the first frame is painted.
-    const cover = film.querySelector('img')!;
+    const cover = slides.querySelector('img')!;
     cover.decode().then(() => requestAnimationFrame(() => {
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
