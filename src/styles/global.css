@@ -1,24 +1,26 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
-  --color-limestone: #F4F2EE;
-  --color-limestone-alt: #ECE9E2;
-  --color-graphite: #141414;
-  --color-graphite-muted: #55524C;
-  --color-bronze: #795E3C;
-  --color-hairline: #D8D4CC;
+  --color-limestone: #fafaf7;
+  --color-limestone-alt: #eaece6;
+  --color-graphite: #242923;
+  --color-graphite-muted: #50574d;
+  --color-bronze: #515c49;
+  --color-hairline: #d3d8ce;
   --color-rygas-red: #FF0000;
   --color-rygas-black: #000000;
 }
 
 @layer base {
+  :root { --catalog-gutter: clamp(1.05rem, 3.75vw, 4.75rem); }
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 73px;
-    background-color: #F4F2EE;
+    background-color: var(--color-limestone);
     color: #141414;
     font-family: var(--font-sans);
     font-size: 16px;
@@ -27,7 +29,7 @@
   }
 
   body {
-    background-color: #F4F2EE;
+    background-color: var(--color-limestone);
     color: #141414;
     min-height: 100vh;
   }
@@ -46,6 +48,29 @@
     background-color: #9E8259;
     color: #F4F2EE;
   }
+}
+
+.catalog-shell {
+  width: 100%;
+  max-width: 108rem;
+  margin-inline: auto;
+  padding-inline: var(--catalog-gutter);
+}
+.catalog-title {
+  font: 400 clamp(2.4rem, 4.05vw, 5rem)/1.02 var(--font-serif);
+  letter-spacing: -.042em;
+}
+.skip-main { position:fixed; z-index:60; inset: .5rem auto auto .5rem; transform:translateY(-160%); background:white; padding:.7rem 1rem; }
+.skip-main:focus { transform:none; }
+.catalog-label { font-size: .73rem; letter-spacing: .07em; font-weight: 500; }
+.catalog-inline {
+  display: inline-flex; align-items: center; gap: .85rem;
+  min-height: 44px; padding-block: .35rem; border-bottom: 1px solid currentColor;
+  font-size: .83rem; font-weight: 500; cursor: pointer;
+}
+:where(a, button, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @media (min-width: 40rem) {

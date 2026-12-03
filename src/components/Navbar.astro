@@ -1,41 +1,79 @@
 ---
 import RygasNavbar from './RygasNavbar';
+import { COMPANY } from '../data/company';
+import '../styles/catalog-navigation.css';
+
+const pathname = Astro.url.pathname;
+interface Props { quoteHref?: string; quoteLabel?: string; }
+const {quoteHref = '/#wycena', quoteLabel = 'Wstępna wycena'} = Astro.props;
 ---
 
-<header class="sticky top-0 z-45 border-b border-hairline bg-limestone text-graphite lg:bg-limestone/95 lg:backdrop-blur-sm">
-  <!-- Bezszwowe przedłużenie czerwonego tła do samej lewej krawędzi ekranu na szerokich monitorach -->
-  <div
-    aria-hidden="true"
-    style="background-color: #FF0000; width: max(0px, calc(50% - 36rem));"
-    class="pointer-events-none absolute inset-y-0 left-0"
-  ></div>
-
-  <RygasNavbar client:load />
-
-  <!-- Subtelny wskaźnik postępu czytania -->
-  <div
-    id="scroll-progress-bar"
-    aria-hidden="true"
-    style="background-color: #FF0000;"
-    class="pointer-events-none absolute bottom-0 left-0 z-20 h-[2px] w-full origin-left"
-  ></div>
+<header class="catalog-nav" data-catalog-nav>
+  <div class="catalog-nav-bar">
+    <a class="catalog-nav-brand" href="/" aria-label={`${COMPANY.fullName} — strona główna`}>
+      <img src="/images/logo-rygas-clean.png" alt="" width="301" height="88" />
+    </a>
+    <RygasNavbar mobile={false} pathname={pathname} />
+    <a class="catalog-nav-quote" href={quoteHref}>{quoteLabel} <span aria-hidden="true">↗</span></a>
+    <button class="catalog-nav-toggle" popovertarget="catalog-mobile-menu" aria-label="Otwórz menu" aria-controls="catalog-mobile-menu">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+    <div id="catalog-mobile-menu" class="catalog-nav-mobile" popover="auto">
+      <RygasNavbar mobile pathname={pathname} />
+    </div>
+  </div>
 </header>
 
 <script>
-  const progressBar = document.getElementById('scroll-progress-bar');
-  if (progressBar) {
-    let frame = 0;
-    const updateProgress = () => {
-      frame = 0;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-      progressBar.style.transform = `scaleX(${ratio})`;
+  const header = document.querySelector<HTMLElement>('[data-catalog-nav]');
+  if (header) {
+    const mobilePanel = header.querySelector<HTMLElement>('#catalog-mobile-menu')!;
+    const mobileToggle = header.querySelector<HTMLButtonElement>('.catalog-nav-toggle')!;
+    const offers = [...header.querySelectorAll<HTMLDetailsElement>('.catalog-nav-offer')];
+
+    const closeOffers = () => offers.forEach((offer) => { offer.open = false; });
+    const closeMobile = () => {
+      if (mobilePanel.matches(':popover-open')) mobilePanel.hidePopover();
     };
-    const requestUpdate = () => {
-      if (!frame) frame = requestAnimationFrame(updateProgress);
-    };
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-    requestUpdate();
+
+    mobilePanel.addEventListener('toggle', () => {
+      const open = mobilePanel.matches(':popover-open');
+      mobileToggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+      if (!open) closeOffers();
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!(event.target instanceof Node)) return;
+      const target = event.target;
+      for (const offer of offers) if (offer.open && !offer.contains(target)) offer.open = false;
+    });
+
+    header.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node)) return;
+      const next = event.relatedTarget;
+      for (const offer of offers) if (!offer.contains(next)) offer.open = false;
+      if (!header.contains(next)) closeMobile();
+    });
+
+    header.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const offer = offers.find((item) => item.open);
+      if (offer) {
+        event.preventDefault();
+        offer.open = false;
+        offer.querySelector('summary')?.focus();
+      }
+    });
+
+    header.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('a')) return;
+      closeOffers();
+      closeMobile();
+    });
+
+    window.matchMedia('(min-width: 56rem)').addEventListener('change', () => {
+      closeOffers();
+      closeMobile();
+    });
   }
 </script>

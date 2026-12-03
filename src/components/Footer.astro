@@ -1,27 +1,24 @@
 ---
 import { COMPANY } from '../data/company';
-const currentYear = new Date().getFullYear();
+import { CATEGORIES } from '../data/catalog';
 ---
-
-<footer class="bg-limestone py-12">
-  <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-6 md:flex-row md:items-center md:px-10">
-    <div>
-      <p class="font-serif text-lg tracking-[0.12em] uppercase text-graphite">
-        {COMPANY.brandShort} <span class="text-bronze">|</span> {COMPANY.brandSubtitle}
-      </p>
-      <p class="mt-1 text-sm text-graphite-muted">
-        {COMPANY.fullName} · {COMPANY.address.full}
-      </p>
+<footer class="catalog-footer">
+  <div class="catalog-shell">
+    <div class="catalog-footer__grid">
+      <div><a class="catalog-footer__brand" href="/">Rygas</a><p>Kamieniarstwo Marcin Rygas<br/>Pasiecznik 2, gm. Lubomierz</p></div>
+      <nav aria-label="Oferta w stopce">{CATEGORIES.map(c => <a href={`/oferta/${c.slug}/`}>{c.title}</a>)}</nav>
+      <nav aria-label="Pracownia w stopce"><a href="/#granity">Wzornik granitu</a><a href="/#realizacje">Inspiracje</a><a href="/#wycena">Wstępna wycena</a><a href="/#kontakt">Kontakt i dojazd</a><a href={COMPANY.phoneHref}>{COMPANY.phone}</a></nav>
     </div>
-
-    <div class="flex flex-wrap items-center gap-6 text-sm text-graphite-muted">
-      <span>{COMPANY.foundedLabel}</span>
-      <span>·</span>
-      <a href={COMPANY.phoneHref} class="text-graphite hover:text-bronze">
-        tel. {COMPANY.phone}
-      </a>
-      <span>·</span>
-      <span>© {currentYear}</span>
-    </div>
+    <div class="catalog-footer__credits"><span>© {new Date().getFullYear()} Kamieniarstwo Marcin Rygas</span><a href="/images/katalog/autorzy.html">Autorzy fotografii</a></div>
   </div>
 </footer>
+<style>
+ .catalog-footer { background:#252b27; color:#f7f8f4; padding-block:clamp(2.75rem,6vw,6.5rem) 2rem; }
+ .catalog-footer__grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:2.5rem; }
+ .catalog-footer__brand { font:500 3.4rem/1 var(--font-serif); }
+ .catalog-footer__grid p { font-size:.88rem; line-height:1.6; margin-top:.8rem; color:#d5d9d3; }
+ nav { display:flex; flex-direction:column; align-items:flex-start; } nav a { padding-block:.4rem; font-size:.9rem; }
+ a:hover { text-decoration:underline; text-underline-offset:.2em; }
+ .catalog-footer__credits { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; padding-top:1.25rem; margin-top:2.75rem; border-top:1px solid #fff4; font-size:.74rem; color:#d5d9d3; }
+ @media(max-width:45rem) { .catalog-footer__grid { grid-template-columns:1fr 1fr; gap:1.5rem; } .catalog-footer__grid > div { grid-column:1/-1; } }
+</style>

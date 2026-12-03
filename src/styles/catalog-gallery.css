@@ -1,0 +1,23 @@
+.catalog-gallery { padding-block:clamp(3rem,6vw,7.5rem); }
+.gallery-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1.2rem 2rem; margin-bottom:clamp(1.3rem,2.4vw,2.5rem); }
+.gallery-filters { display:flex; flex-wrap:wrap; gap:.3rem 1.15rem; }
+.gallery-filters button { min-height:44px; cursor:pointer; font-size:.84rem; color:#525950; border-bottom:1px solid transparent; }
+.gallery-filters button[aria-pressed=true] { border-color:#30362f; color:#1e231d; }
+.gallery-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.8rem clamp(.8rem,1.3vw,1.6rem); }
+.gallery-card { display:block; min-width:0; cursor:zoom-in; text-align:left; }
+.gallery-card img { width:100%; aspect-ratio:1.32; object-fit:cover; background:#e1e3dc; }
+.gallery-caption { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.9rem 0; border-bottom:1px solid #d5d9d2; }
+.gallery-caption small { display:block; font-size:.72rem; color:#50574d; }
+.gallery-caption strong { display:block; font:400 clamp(1.45rem,2.1vw,2.4rem)/1.1 var(--font-serif); margin-top:.28rem; }
+.gallery-expand { font-size:1.3rem; }
+.gallery-more { margin-top:1.5rem; }
+.inspiration-dialog { position:fixed; inset:0; margin:auto; max-width:52rem; width:calc(100% - 2rem); max-height:calc(100dvh - 2rem); overflow:auto; overscroll-behavior:contain; background:#fafaf7; color:#242821; }
+.inspiration-dialog::backdrop { background:#151914bf; }
+.inspiration-dialog__head { display:flex; align-items:center; justify-content:space-between; padding:.25rem .75rem .25rem 1.2rem; font-size:.8rem; }
+.inspiration-dialog__head button { width:44px; height:44px; font-size:1.65rem; cursor:pointer; }
+.inspiration-dialog img { width:100%; height:clamp(13rem,42vh,30rem); object-fit:contain; background:#e4e6df; }
+.inspiration-dialog__copy { padding:clamp(1.2rem,2vw,2rem); }
+.inspiration-dialog__copy h3 { font:400 clamp(2rem,3vw,3rem)/1.05 var(--font-serif); }
+.inspiration-dialog__copy p { margin:.6rem 0; line-height:1.6; font-size:.94rem; }
+@media(max-width:47rem) { .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:33rem) { .gallery-grid { grid-template-columns:1fr; gap:1.25rem; } .gallery-filters { gap:.1rem .75rem; } .gallery-filters button { font-size:.78rem; } }

@@ -1,117 +1,31 @@
----
-import { COMPANY } from '../data/company';
-
-const heroIndex = [
-  { num: '01', label: 'Zakres prac', href: '#oferta' },
-  { num: '02', label: 'Wzornik płyt', href: '#granity' },
-  { num: '03', label: 'Realizacje', href: '#realizacje' },
-  { num: '04', label: 'Kalkulator wyceny', href: '#wycena' },
-];
----
-
-<section class="relative flex min-h-svh flex-col justify-between border-b border-hairline hero-stone-backdrop overflow-hidden">
-  <img
-    src="/images/hero-poster.jpg"
-    alt=""
-    fetchpriority="high"
-    class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85 contrast-115 saturate-105"
-  />
-  <video
-    id="hero-video"
-    class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 contrast-115 saturate-105"
-    preload="none"
-    muted
-    loop
-    playsinline
-    aria-hidden="true"
-  ></video>
-
-  <!-- Delikatniejszy gradient: mocniej eksponuje rysunek kamienia w górnej i środkowej części kadru -->
-  <div
-    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-limestone/95 via-limestone/35 to-limestone/10"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Dyskretne znaczniki architektoniczne kadru -->
-  <div class="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-10 text-[11px] tracking-[0.22em] uppercase text-graphite md:px-10">
-    <span class="bg-limestone/75 px-2.5 py-1 backdrop-blur-[2px]">Pasiecznik · Dolny Śląsk</span>
-    <span class="hidden bg-limestone/75 px-2.5 py-1 backdrop-blur-[2px] sm:inline">Granit naturalny · {COMPANY.foundedLabel}</span>
-  </div>
-
-  <div class="hero-enter relative z-10 mx-auto w-full max-w-7xl px-6 pb-12 pt-20 md:px-10 md:pb-16">
-    <p class="mb-6 text-xs font-medium tracking-[0.24em] uppercase text-bronze">
-      {COMPANY.address.street} · {COMPANY.address.region} · {COMPANY.foundedLabel}
-    </p>
-
-    <h1 class="max-w-4xl font-serif text-5xl leading-[1.02] font-normal text-graphite sm:text-6xl md:text-7xl lg:text-[5.5rem]">
-      Rzemiosło w kamieniu naturalnym od 2004 roku.
-    </h1>
-
-    <div class="mt-10 grid items-end gap-10 lg:grid-cols-12">
-      <p class="max-w-xl text-base leading-relaxed text-graphite-muted md:text-lg lg:col-span-6">
-        Pracownia kamieniarska Marcina Rygasa w Pasieczniku. Tworzymy trwałe nagrobki, blaty
-        kuchenne, schody oraz parapety z wyselekcjonowanych granitów z Dolnego Śląska i świata.
-      </p>
-
-      <div class="flex flex-wrap items-center gap-x-10 gap-y-5 lg:col-span-6 lg:justify-end">
-        <a
-          href="#wycena"
-          class="border border-graphite bg-graphite px-9 py-4 text-xs font-medium tracking-[0.16em] uppercase text-limestone transition-all duration-200 hover:border-bronze hover:bg-bronze active:translate-y-px"
-        >
-          Oblicz wstępną wycenę
-        </a>
-
-        <a
-          href={COMPANY.phoneHref}
-          class="editorial-link tabular-nums text-sm font-medium tracking-[0.06em] text-graphite transition-colors hover:text-bronze"
-        >
-          <span class="text-xs tracking-[0.14em] uppercase text-graphite-muted">Telefon</span>
-          <span>{COMPANY.phone}</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Architektoniczny pasek indeksu na dolnej krawędzi ekranu powitalnego -->
-    <nav
-      aria-label="Spis sekcji"
-      class="mt-14 hidden grid-cols-4 border-t border-hairline/90 pt-5 md:grid"
-    >
-      {heroIndex.map((item) => (
-        <a
-          href={item.href}
-          class="group flex items-baseline gap-3 text-xs tracking-[0.16em] uppercase text-graphite-muted transition-colors hover:text-graphite"
-        >
-          <span class="text-bronze transition-transform duration-200 group-hover:translate-x-0.5">
-            {item.num}
-          </span>
-          <span>{item.label}</span>
-        </a>
-      ))}
-    </nav>
+<section class="catalog-hero" aria-labelledby="catalog-hero-title">
+  <img src="/images/katalog/hero-960.webp"
+    srcset="/images/katalog/hero-480.webp 480w, /images/katalog/hero-960.webp 960w, /images/katalog/hero-1600.webp 1600w"
+    sizes="100vw" width="1600" height="1067" fetchpriority="high"
+    alt="Ciemny kamienny blat na tle drewna w kuchni" />
+  <div class="catalog-hero__copy">
+    <p>Kamieniarstwo Marcin Rygas · od 2004 roku</p>
+    <h1 id="catalog-hero-title">Kamień <em>na wymiar.</em></h1>
+    <a class="catalog-hero__link" href="#oferta">Poznaj ofertę <span aria-hidden="true">↓</span></a>
   </div>
 </section>
-
-<script>
-  const video = document.querySelector<HTMLVideoElement>('#hero-video');
-  if (video) {
-    const canPlay = window.matchMedia(
-      '(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
-    );
-    const updateVideo = async () => {
-      if (!canPlay.matches) {
-        video.pause();
-        video.classList.replace('opacity-85', 'opacity-0');
-        return;
-      }
-      if (!video.getAttribute('src')) video.src = '/images/hero.mp4';
-      try {
-        await video.play();
-        if (canPlay.matches) video.classList.replace('opacity-0', 'opacity-85');
-      } catch {
-        // The still image remains visible if playback is unavailable.
-      }
-    };
-    canPlay.addEventListener('change', updateVideo);
-    void updateVideo();
+<style>
+  .catalog-hero { position:relative; isolation:isolate; display:grid; align-items:end; min-height:340px; height:clamp(340px,56svh,680px); background:#38342c; color:white; }
+  .catalog-hero img, .catalog-hero::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .catalog-hero img { object-fit:cover; object-position:50% 85%; }
+  .catalog-hero::after { content:""; background:linear-gradient(90deg,rgba(17,17,14,.38),transparent 74%),linear-gradient(0deg,rgba(13,15,12,.64),transparent 68%); }
+  .catalog-hero__copy { width:min(100%,108rem); margin-inline:auto; padding:2rem var(--catalog-gutter) clamp(2.4rem,4.6vw,5rem); }
+  .catalog-hero__copy p { font-size:clamp(.72rem,.85vw,.84rem); letter-spacing:.075em; font-weight:500; }
+  h1 { font-size:clamp(4.5rem,7.8vw,9rem); line-height:.97; margin:.9rem 0 1.5rem; letter-spacing:-.05em; }
+  h1 em { font-weight:400; }
+  .catalog-hero__link { display:inline-flex; gap:1.75rem; align-items:center; min-height:44px; border-bottom:1px solid #fff9; font-size:.86rem; }
+  .catalog-hero__link:hover { border-color:white; }
+  @media(max-width:42rem) {
+    .catalog-hero { min-height:21rem; height:clamp(21rem,47svh,29rem); }
+    .catalog-hero img { object-position:54% 60%; }
+    h1 { font-size:clamp(3.7rem,12.5vw,5.25rem); }
+    h1 em { display:block; }
+    .catalog-hero__copy { padding-bottom:1.65rem; }
+    .catalog-hero__copy p { font-size:.67rem; }
   }
-</script>
+</style>

@@ -1,190 +1,119 @@
 ---
 import { GRANITES } from '../data/granites';
 
+const tones = [
+  { id: 'jasne', label: 'Jasne', image: 'faktura-jasna', stones: ['strzegom', 'kashmir-white'] },
+  { id: 'posrednie', label: 'Szare i wielobarwne', image: 'faktura-szara', stones: ['impala', 'orion-multicolor'] },
+  { id: 'ciemne', label: 'Ciemne', image: 'faktura-ciemna', stones: ['szwed', 'nero-zimbabwe'] },
+];
 const finishes = [
-  {
-    id: 'poler',
-    label: 'Poler',
-    note: 'Lustrzany blask wydobywający głębię ziarna — standard na tablice, nagrobki i eleganckie blaty.',
-  },
-  {
-    id: 'satyna',
-    label: 'Satyna (mat)',
-    note: 'Szlachetna, aksamitna faktura o niskim odbiciu światła — mniej widocznych smug na blatach kuchennych.',
-  },
-  {
-    id: 'plomieniowanie',
-    label: 'Płomieniowanie',
-    note: 'Szorstka, antypoślizgowa struktura uzyskiwana ogniem — niezastąpiona na zewnętrzne schody i podesty.',
-  },
+  { label: 'Poler', id: 'poler', note: 'Poler odbija światło i podkreśla kontrast ziarna.' },
+  { label: 'Satyna', id: 'satyna', note: 'Satyna daje delikatniejsze odbicie i spokojniejszy rysunek powierzchni.' },
+  { label: 'Płomieniowanie', id: 'plomieniowanie', note: 'Płomieniowanie nadaje powierzchni wyraźnie wyczuwalną, szorstką fakturę.' },
 ];
 ---
-
-<section
-  id="granity"
-  data-stone-finish="poler"
-  class="border-b border-hairline bg-limestone-alt/55 py-28 lg:py-36"
->
-  <div class="mx-auto max-w-7xl px-6 md:px-10">
-    <div class="mb-20 border-b border-hairline pb-12 text-center">
-      <p class="mb-4 text-xs font-medium tracking-[0.22em] uppercase text-bronze">
-        Wzornik kamienia naturalnego
-      </p>
-      <h2 class="mx-auto max-w-2xl font-serif text-4xl leading-[1.08] text-graphite md:text-5xl lg:text-[3.5rem]">
-        Wyselekcjonowane granity
-      </h2>
-      <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-graphite-muted">
-        Sześć sprawdzonych kamieni odpornych na dolnośląski klimat. Przełącz wykończenie powierzchni poniżej lub wybierz płytę do wstępnej wyceny.
-      </p>
-
-      <!-- Przełącznik wykończenia powierzchni płyty -->
-      <div class="mt-9 flex flex-col items-center gap-3">
-        <div
-          class="flex max-w-full flex-wrap justify-center border border-hairline bg-limestone"
-          role="group"
-          aria-label="Podgląd wykończenia kamienia"
-        >
-          {finishes.map((finish, idx) => (
-            <button
-              type="button"
-              data-finish-btn={finish.id}
-              data-finish-note={finish.note}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-              class={`cursor-pointer px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
-                idx === 0
-                  ? 'bg-graphite text-limestone'
-                  : 'text-graphite-muted hover:text-graphite'
-              } ${idx > 0 ? 'border-l border-hairline' : ''}`}
-            >
-              {finish.label}
-            </button>
-          ))}
-        </div>
-        <p id="stone-finish-note" class="max-w-lg text-xs text-graphite-muted">
-          {finishes[0].note}
-        </p>
-      </div>
+<section id="granity" class="stone-library" data-stone-finish="poler">
+  <div class="catalog-shell">
+    <div class="library-head">
+      <h2 class="catalog-title">Wzornik granitu</h2>
+      <p>Wybierz tonację, by poznać odmiany kamienia. Zdjęcia pokazują przykładowe faktury. Konkretną płytę możesz obejrzeć w pracowni.</p>
     </div>
-
-    <div class="grid grid-cols-1 gap-x-14 gap-y-20 md:grid-cols-2 lg:gap-x-20 lg:gap-y-24">
-      {GRANITES.map((stone, idx) => (
-        <article class="group flex flex-col md:even:mt-14">
-          <div
-            class="stone-placeholder-frame aspect-[16/11] w-full"
-            style={`background: ${stone.textureStyle}`}
-          >
-            <img
-              src={stone.image}
-              alt={`Granit ${stone.name}`}
-              class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-              loading="lazy"
-              onerror="this.style.display='none'"
-            />
-            <div class="stone-finish-overlay pointer-events-none absolute inset-0"></div>
-          </div>
-
-          <div class="mt-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline pb-4">
-            <div class="flex items-baseline gap-4">
-              <span class="tabular-nums text-xs tracking-[0.18em] text-bronze">0{idx + 1}</span>
-              <h3 class="font-serif text-3xl text-graphite md:text-4xl">{stone.name}</h3>
-            </div>
-            <span class="text-xs tracking-[0.14em] uppercase text-graphite-muted">
-              {stone.origin} · {stone.tone}
-            </span>
-          </div>
-
-          <p class="mt-4 text-base leading-relaxed text-graphite-muted">
-            {stone.description}
-          </p>
-
-          <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <span class="text-xs tracking-[0.14em] uppercase text-bronze">
-              {stone.priceClass}
-            </span>
-
-            <div class="flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                data-ask-stone={stone.name}
-                class="cursor-pointer text-xs tracking-[0.12em] uppercase text-graphite-muted transition-colors hover:text-bronze"
-              >
-                Zapytaj Doradcę
-              </button>
-
-              <button
-                type="button"
-                data-select-stone={stone.id}
-                data-tone-key={stone.toneKey}
-                data-stone-name={stone.name}
-                class="editorial-link cursor-pointer text-xs font-medium tracking-[0.16em] uppercase text-graphite transition-colors hover:text-bronze"
-              >
-                <span>Wyceń ten kamień</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-        </article>
-      ))}
+    <div class="tone-grid" role="group" aria-label="Filtruj granity według tonacji">
+      {tones.map(tone => <button class="tone-card" type="button" aria-pressed="false" aria-controls="stone-list" data-tone={tone.id}>
+        <span class="tone-image"><img src={`/images/katalog/${tone.image}-480.webp`} loading="lazy" alt="" width="480" height="250" /><span class="stone-finish-overlay"></span></span>
+        <span class="tone-caption"><span>{tone.label}</span><span class="tone-indicator" aria-hidden="true"></span></span>
+      </button>)}
+    </div>
+    <div class="finish-group" role="group" aria-label="Poglądowe wykończenie powierzchni">
+      <span>Wykończenie</span>
+      <div>{finishes.map((finish, i) => <button type="button" data-finish-btn={finish.id} data-finish-note={finish.note} aria-pressed={i === 0}>{finish.label}</button>)}</div>
+    </div>
+    <p id="stone-finish-note" aria-live="polite">{finishes[0].note}</p>
+    <div class="stone-results">
+      <p aria-live="polite" id="stone-count">{GRANITES.length} odmian</p>
+      <button type="button" data-reset-tone hidden>Pokaż wszystkie odmiany <span aria-hidden="true">↗</span></button>
+    </div>
+    <div id="stone-list">
+      {GRANITES.map(stone => <details class="stone-row" data-family={tones.find(t => t.stones.includes(stone.id))?.id}>
+        <summary><span class="stone-name">{stone.name}</span><span class="stone-origin">{stone.origin}</span><span class="stone-plus" aria-hidden="true"></span></summary>
+        <div class="stone-detail"><p>{stone.description}</p><div>
+          <a class="catalog-inline" href="#wycena" data-select-stone={stone.id} data-tone-key={stone.toneKey} data-stone-name={stone.name}>Wyceń ten kamień <span aria-hidden="true">↗</span></a>
+          <button type="button" class="catalog-inline" data-ask-stone={stone.name}>Zapytaj doradcę</button>
+        </div></div>
+      </details>)}
     </div>
   </div>
 </section>
-
+<style>
+  .stone-library { background:#eaece6; padding-block:clamp(2.7rem,5.7vw,6.8rem); }
+  .library-head { display:flex; align-items:end; justify-content:space-between; gap:1.75rem; margin-bottom:clamp(1.7rem,3vw,3rem); }
+  .library-head p { max-width:32rem; color:#4e554f; line-height:1.65; font-size:.94rem; }
+  .tone-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.65rem,1.3vw,1.6rem); }
+  .tone-card { min-width:0; text-align:left; cursor:pointer; }
+  .tone-image { position:relative; display:block; overflow:hidden; aspect-ratio:2.55; background:#a4a69e; }
+  .tone-image img,.stone-finish-overlay { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .tone-caption { display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.75rem 0; border-bottom:1px solid #93998e; font-size:clamp(.84rem,1vw,1.05rem); }
+  .tone-indicator { display:grid; place-items:center; flex:none; width:17px; height:17px; border:1px solid #60665d; border-radius:50%; }
+  .tone-card[aria-pressed=true] .tone-caption { box-shadow:inset 0 -2px #252b27; }
+  .tone-card[aria-pressed=true] .tone-indicator::after { content:""; width:9px; height:9px; background:#252b27; border-radius:50%; }
+  .finish-group { display:flex; align-items:center; gap:1.3rem; margin-top:1.6rem; font-size:.8rem; }
+  .finish-group > span { font-weight:600; }
+  .finish-group > div { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .finish-group button { padding:.64rem .85rem; border-radius:2rem; border:1px solid #aeb3a9; cursor:pointer; }
+  .finish-group button[aria-pressed=true] { border-color:#30362f; color:white; background:#30362f; }
+  #stone-finish-note { font-size:.82rem; color:#51584e; margin-top:.65rem; }
+  .stone-results { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-top:2rem; min-height:2.4rem; font-size:.78rem; }
+  .stone-results button { text-decoration:underline; text-underline-offset:.25em; cursor:pointer; }
+  #stone-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(1.5rem,4vw,5rem); align-items:start; }
+  .stone-row { border-top:1px solid #a9afa4; }
+  .stone-row summary { display:flex; align-items:center; gap:.9rem; min-height:3.85rem; padding:.4rem 0; cursor:pointer; list-style:none; }
+  .stone-row summary::-webkit-details-marker { display:none; }
+  .stone-name { font:400 clamp(1.5rem,2vw,2.4rem)/1.12 var(--font-serif); }
+  .stone-origin { font-size:.72rem; color:#4e554d; margin-left:auto; text-align:right; }
+  .stone-plus { flex:none; width:15px; height:15px; position:relative; }
+  .stone-plus::before,.stone-plus::after { content:""; height:1px; width:13px; top:7px; left:1px; background:currentColor; position:absolute; }
+  .stone-plus::after { transform:rotate(90deg); }
+  details[open] .stone-plus::after { display:none; }
+  .stone-detail { padding:.25rem 0 1.25rem; font-size:.9rem; line-height:1.65; color:#454c44; }
+  .stone-detail > div { display:flex; flex-wrap:wrap; gap:.4rem 1.4rem; }
+  @media(max-width:46rem) { .library-head { display:block; } .library-head p { margin-top:.9rem; } .tone-image { aspect-ratio:1.3; } .tone-caption { align-items:start; line-height:1.2; } .tone-indicator { width:13px; height:13px; } .tone-card[aria-pressed=true] .tone-indicator::after { width:7px; height:7px; } #stone-list { grid-template-columns:1fr; } }
+  @media(max-width:34rem) { .tone-grid { gap:.45rem; } .tone-caption { font-size:.77rem; } .finish-group { display:block; } .finish-group > div { margin-top:.5rem; } }
+</style>
 <script>
-  const section = document.getElementById('granity');
-  const noteEl = document.getElementById('stone-finish-note');
-  const finishBtns = document.querySelectorAll<HTMLButtonElement>('[data-finish-btn]');
-  let activeFinishLabel = 'Poler';
-
-  finishBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const finishId = btn.dataset.finishBtn ?? 'poler';
-      const note = btn.dataset.finishNote ?? '';
-      activeFinishLabel = btn.textContent?.trim() ?? 'Poler';
-
-      if (section) {
-        section.setAttribute('data-stone-finish', finishId);
+  const library = document.querySelector<HTMLElement>('.stone-library');
+  if (library) {
+    const toneButtons = Array.from(library.querySelectorAll<HTMLButtonElement>('[data-tone]'));
+    const stoneRows = Array.from(library.querySelectorAll<HTMLDetailsElement>('[data-family]'));
+    const reset = library.querySelector<HTMLButtonElement>('[data-reset-tone]')!;
+    const count = library.querySelector<HTMLElement>('#stone-count')!;
+    function selectTone(tone?: string) {
+      toneButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.tone === tone)));
+      for (const row of stoneRows) {
+        row.hidden = Boolean(tone && row.dataset.family !== tone);
+        if (row.hidden) row.open = false;
       }
-      if (noteEl && note) {
-        noteEl.textContent = note;
-      }
-
-      finishBtns.forEach((b) => {
-        const isCurrent = b === btn;
-        b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
-        b.classList.toggle('bg-graphite', isCurrent);
-        b.classList.toggle('text-limestone', isCurrent);
-        b.classList.toggle('text-graphite-muted', !isCurrent);
-      });
+      reset.hidden = !tone;
+      const visibleCount = stoneRows.filter(row => !row.hidden).length;
+      count.textContent = visibleCount === 2 ? '2 odmiany' : `${visibleCount} odmian`;
+    }
+    toneButtons.forEach(btn => btn.addEventListener('click', () => selectTone(btn.getAttribute('aria-pressed') === 'true' ? undefined : btn.dataset.tone)));
+    reset.addEventListener('click', () => {
+      toneButtons.find(btn => btn.getAttribute('aria-pressed') === 'true')?.focus();
+      selectTone();
     });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-select-stone]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const stoneId = btn.dataset.stoneId ?? btn.dataset.selectStone ?? '';
-      const toneKey = btn.dataset.toneKey ?? 'light';
-      const stoneName = btn.dataset.stoneName ?? '';
-
-      window.dispatchEvent(
-        new CustomEvent('rygas:select-stone', {
-          detail: { stoneId, toneKey, stoneName },
-        })
-      );
-
-      const target = document.getElementById('wycena');
-      if (target) {
-        target.scrollIntoView({ block: 'start' });
-      }
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-ask-stone]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const stoneName = btn.dataset.askStone ?? '';
-      window.dispatchEvent(
-        new CustomEvent('rygas:ask-about-stone', {
-          detail: { stoneName, finish: activeFinishLabel },
-        })
-      );
-    });
-  });
+    let finishLabel = 'Poler';
+    const finishButtons = library.querySelectorAll<HTMLButtonElement>('[data-finish-btn]');
+    finishButtons.forEach(btn => btn.addEventListener('click', () => {
+      finishLabel = btn.textContent?.trim() || 'Poler';
+      library.dataset.stoneFinish = btn.dataset.finishBtn;
+      library.querySelector<HTMLElement>('#stone-finish-note')!.textContent = btn.dataset.finishNote || '';
+      finishButtons.forEach(other => other.setAttribute('aria-pressed', String(other === btn)));
+    }));
+    library.querySelectorAll<HTMLAnchorElement>('[data-select-stone]').forEach(link => link.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('rygas:select-stone', { detail: { stoneId: link.dataset.selectStone, toneKey: link.dataset.toneKey, stoneName: link.dataset.stoneName } }));
+    }));
+    library.querySelectorAll<HTMLButtonElement>('[data-ask-stone]').forEach(btn => btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('rygas:ask-about-stone', { detail: { stoneName: btn.dataset.askStone, finish: finishLabel } }));
+    }));
+  }
 </script>

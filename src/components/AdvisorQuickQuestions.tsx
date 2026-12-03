@@ -23,20 +23,20 @@ const QUESTIONS_BY_CATEGORY: Record<RealizationCategory, string[]> = {
 };
 
 interface Props {
-  category: RealizationCategory;
+  category?: RealizationCategory;
+  pageQuestions?: readonly string[];
   isLoading: boolean;
   onAsk: (question: string) => void;
 }
 
-export default function AdvisorQuickQuestions({ category, isLoading, onAsk }: Props) {
-  const [estimateQuestion, ...otherCommonQuestions] = COMMON_QUESTIONS;
-  const featuredQuestions = [...QUESTIONS_BY_CATEGORY[category], estimateQuestion];
-  const moreQuestions = [
-    ...otherCommonQuestions,
-    ...Object.entries(QUESTIONS_BY_CATEGORY)
-      .filter(([key]) => key !== category)
-      .flatMap(([, questions]) => questions),
-  ];
+export default function AdvisorQuickQuestions({ category, pageQuestions, isLoading, onAsk }: Props) {
+  const featuredQuestions = pageQuestions ?? (category
+    ? [...QUESTIONS_BY_CATEGORY[category], COMMON_QUESTIONS[0]]
+    : COMMON_QUESTIONS);
+  const allQuestions = pageQuestions
+    ? COMMON_QUESTIONS
+    : [...COMMON_QUESTIONS, ...Object.values(QUESTIONS_BY_CATEGORY).flat()];
+  const moreQuestions = allQuestions.filter((question) => !featuredQuestions.includes(question));
 
   const renderQuestion = (question: string) => (
     <button

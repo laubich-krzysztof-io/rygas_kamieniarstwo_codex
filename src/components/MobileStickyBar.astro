@@ -1,5 +1,10 @@
 ---
 import { COMPANY } from '../data/company';
+interface Props {
+  quoteHref?: string;
+  quoteLabel?: string;
+}
+const { quoteHref = '#wycena', quoteLabel = 'Wstępna wycena' } = Astro.props;
 ---
 
 <div
@@ -13,9 +18,9 @@ import { COMPANY } from '../data/company';
     Zadzwoń: {COMPANY.phone}
   </a>
   <a
-    href="#wycena"
+    href={quoteHref}
     class="flex items-center justify-center bg-graphite px-2 text-center text-xs font-medium tracking-[0.1em] uppercase text-limestone"
   >
-    Wstępna wycena
+    {quoteLabel}
   </a>
 </div>

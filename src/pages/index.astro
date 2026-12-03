@@ -15,12 +15,12 @@ import FloatingAdvisorWidget from '../components/FloatingAdvisorWidget';
 
 <Layout>
   <Navbar />
-  <main>
+  <main id="tresc">
     <Hero />
     <OfferSection />
     <GraniteShowcase />
-    <GallerySection client:load />
     <ProcessStrip />
+    <GallerySection client:visible />
     <PricingCalculator client:load />
     <ContactSection />
   </main>

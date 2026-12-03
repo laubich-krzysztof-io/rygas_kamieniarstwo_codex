@@ -1,95 +1,75 @@
 ---
-const pillars = [
-  {
-    number: '01',
-    title: 'Kamieniarstwo nagrobne',
-    subtitle: 'Trwałość formy i spokój proporcji',
-    description:
-      'Projektujemy i wykonujemy nagrobki o klasycznych oraz współczesnych liniach. Każdy blok granitu dobieramy pod kątem zwartości struktury i odporności na podgórski klimat, dbając o precyzję fazowania, liternictwo oraz solidne fundamentowanie na cmentarzu.',
-    scope: 'Nagrobki pojedyncze · podwójne · grobowce rodzinne · urnowe · liternictwo i montaż',
-    ctaLabel: 'Wyceń nagrobek',
-    ctaHref: '#wycena',
-    image: '/images/oferta-nagrobki.jpg',
-    texture:
-      'radial-gradient(circle at 24% 28%, rgba(255,255,255,0.28) 0%, transparent 48%), linear-gradient(145deg, #d8d4cc 0%, #c4bfb5 58%, #b3ada1 100%)',
-  },
-  {
-    number: '02',
-    title: 'Blaty, schody i parapety',
-    subtitle: 'Kamień naturalny w architekturze domu',
-    description:
-      'Wykonujemy elementy budowlane i wnętrzarskie docinane na dokładny wymiar po osobistym pomiarze. Naturalny granit zapewnia wieloletnią odporność na zarysowania, wysoką temperaturę i wilgoć — zarówno w polerowanych kuchniach, jak i na płomieniowanych schodach zewnętrznych.',
-    scope: 'Blaty kuchenne z wyspą · schody zewnętrzne i wewnętrzne · parapety · okładziny kominkowe',
-    ctaLabel: 'Wyceń blaty lub schody',
-    ctaHref: '#wycena',
-    image: '/images/oferta-architektura.jpg',
-    texture:
-      'radial-gradient(circle at 72% 24%, rgba(255,255,255,0.08) 0%, transparent 45%), linear-gradient(145deg, #4b4c4f 0%, #303134 58%, #202123 100%)',
-  },
-];
+import { CATEGORIES } from '../data/catalog';
 ---
-
-<section id="oferta" class="border-b border-hairline py-28 lg:py-36">
-  <div class="mx-auto max-w-7xl px-6 md:px-10">
-    <div class="mb-20 max-w-2xl">
-      <p class="mb-4 text-xs font-medium tracking-[0.22em] uppercase text-bronze">
-        Zakres prac pracowni
-      </p>
-      <h2 class="font-serif text-4xl leading-[1.08] text-graphite md:text-5xl lg:text-[3.5rem]">
-        Dwa filary rzemiosła w naturalnym granicie
-      </h2>
-    </div>
-
-    <div class="space-y-24 lg:space-y-32">
-      {pillars.map((pillar, index) => {
-        const isReversed = index % 2 === 1;
-        return (
-          <article class="grid items-center gap-10 border-t border-hairline pt-12 lg:grid-cols-12 lg:gap-16 lg:pt-16">
-            <div
-              class={`group stone-placeholder-frame aspect-[16/10] w-full lg:col-span-7 ${
-                isReversed ? 'lg:order-2' : 'lg:order-1'
-              }`}
-              style={`background: ${pillar.texture}`}
-            >
-              <img
-                src={pillar.image}
-                alt={pillar.title}
-                class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                loading="lazy"
-                onerror="this.style.display='none'"
-              />
-            </div>
-
-            <div class={`lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
-              <p class="text-xs font-medium tracking-[0.2em] uppercase text-bronze">
-                {pillar.number} · {pillar.subtitle}
-              </p>
-
-              <h3 class="mt-4 font-serif text-3xl leading-[1.1] text-graphite md:text-4xl lg:text-[2.75rem]">
-                {pillar.title}
-              </h3>
-
-              <p class="mt-6 text-base leading-relaxed text-graphite-muted">
-                {pillar.description}
-              </p>
-
-              <p class="mt-8 border-t border-hairline pt-5 text-sm leading-relaxed text-graphite">
-                {pillar.scope}
-              </p>
-
-              <div class="mt-8">
-                <a
-                  href={pillar.ctaHref}
-                  class="editorial-link text-xs font-medium tracking-[0.16em] uppercase text-graphite transition-colors hover:text-bronze"
-                >
-                  <span>{pillar.ctaLabel}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        );
-      })}
+<section class="catalog-offer catalog-shell" id="oferta" aria-labelledby="offer-title">
+  <div class="catalog-offer__head">
+    <h2 class="catalog-title" id="offer-title">Co wykonujemy z kamienia</h2>
+    <div class="catalog-controls" role="group" aria-label="Przewijanie kategorii">
+      <button type="button" aria-label="Poprzednie kategorie" aria-controls="offer-rail" data-direction="-1" disabled><span aria-hidden="true">←</span></button>
+      <button type="button" aria-label="Następne kategorie" aria-controls="offer-rail" data-direction="1"><span aria-hidden="true">→</span></button>
     </div>
   </div>
+  <ul class="offer-rail" id="offer-rail">
+    {CATEGORIES.map(item => (
+      <li><a href={`/oferta/${item.slug}/`} class="offer-card" data-image={item.image}>
+        <picture>
+        <source media="(max-width: 600px)" srcset={`/images/katalog/${item.image}-480.webp`} />
+        <img src={`/images/katalog/${item.image}-480.webp`}
+          srcset={`/images/katalog/${item.image}-480.webp 480w, /images/katalog/${item.image}-960.webp 960w`}
+          sizes="(max-width: 600px) 72vw, (max-width: 1000px) 39vw, 25vw" loading="lazy"
+          width="480" height="610" alt="" />
+        </picture>
+        <span class="offer-card__label"><span>{item.title}</span><span class="offer-card__arrow" aria-hidden="true">↗</span></span>
+      </a></li>
+    ))}
+  </ul>
 </section>
+<style>
+  .catalog-offer { margin-block:clamp(2rem,4.2vw,4.5rem) clamp(3rem,6vw,6.5rem); }
+  .catalog-offer__head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:clamp(1.25rem,2.1vw,2.4rem); }
+  .catalog-controls { display:flex; flex:none; gap:.3rem; }
+  .catalog-controls button { display:grid; place-items:center; width:44px; height:44px; background:transparent; color:#252825; border:1px solid #b2b5ae; border-radius:50%; font:1.2rem/1 system-ui; cursor:pointer; }
+  .catalog-controls button:disabled { opacity:.38; cursor:default; }
+  .catalog-controls button:hover:enabled { color:white; background:#282d29; }
+  .offer-rail { --gap:clamp(.65rem,1.05vw,1.2rem); display:grid; grid-auto-columns:calc((100% - var(--gap) * 3) / 3.65); grid-auto-flow:column; gap:var(--gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .offer-rail::-webkit-scrollbar { display:none; }
+  .offer-rail li { min-width:0; scroll-snap-align:start; }
+  .offer-card { display:block; isolation:isolate; position:relative; aspect-ratio: .81; overflow:hidden; background:#484944; color:white; }
+  .offer-card img,.offer-card::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .offer-card img { object-fit:cover; transition:transform .65s ease; }
+  .offer-card[data-image="nagrobki"] img { object-position:50% 56%; }
+  .offer-card[data-image="podloga"] img { object-position:50% 87%; }
+  .offer-card[data-image="lazienka"] img { object-position:50% 68%; }
+  .offer-card::after { content:""; background:linear-gradient(180deg,rgba(13,16,12,.73),transparent 46%),linear-gradient(0deg,rgba(16,18,14,.3),transparent 25%); }
+  .offer-card:focus-visible { outline:3px solid white; outline-offset:-6px; }
+  .offer-card__label { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; gap:.6rem; padding:clamp(.95rem,1.8vw,2.2rem); font:400 clamp(1.7rem,2.5vw,3rem)/.98 var(--font-serif); letter-spacing:-.03em; }
+  .offer-card__arrow { align-self:end; display:grid; place-items:center; width:2.1rem; height:2.1rem; border:1px solid #fffc; border-radius:50%; font:1rem/1 system-ui; }
+  @media(hover:hover) { .offer-card:hover img { transform:scale(1.045); } }
+  @media(max-width:63rem) { .offer-rail { grid-auto-columns:calc((100% - var(--gap) * 2) / 2.45); } }
+  @media(max-width:38rem) { .offer-rail { grid-auto-columns:71%; } .offer-card { aspect-ratio:.86; } .catalog-title { max-width:13ch; } .catalog-controls { gap:.15rem; } .catalog-controls button { width:42px; } }
+  @media(prefers-reduced-motion:reduce) { .offer-card img { transition:none; } }
+</style>
+<script>
+  const rail = document.querySelector<HTMLElement>('#offer-rail');
+  if (rail) {
+    const controls = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-direction]'));
+    const sync = () => {
+      const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
+      controls[0].disabled = rail.scrollLeft <= 2;
+      controls[1].disabled = remaining <= 2;
+    };
+    for (const button of controls) {
+      button.addEventListener('click', () => {
+        const card = rail.querySelector('li');
+        if (!card) return;
+        const stride = card.getBoundingClientRect().width + (parseFloat(getComputedStyle(rail).columnGap) || 0);
+        const direction = Number(button.dataset.direction);
+        const next = direction > 0 ? Math.floor(rail.scrollLeft / stride + .03) + 1 : Math.ceil(rail.scrollLeft / stride - .03) - 1;
+        rail.scrollTo({ left: next * stride, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      });
+    }
+    rail.addEventListener('scroll', sync, { passive:true });
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  }
+</script>

@@ -73,6 +73,12 @@ export default function PricingCalculator() {
   };
 
   useEffect(() => {
+    const requestedCategory = new URLSearchParams(window.location.search).get('kategoria');
+    if (requestedCategory === 'nagrobki' || requestedCategory === 'blaty' || requestedCategory === 'schody') {
+      handleCategoryChange(requestedCategory);
+      setStep(2);
+    }
+
     const onSelectStone = (event: Event) => {
       const customEvent = event as CustomEvent<{
         stoneId?: string;
@@ -107,9 +113,7 @@ export default function PricingCalculator() {
       if (detail.toneKey && detail.toneKey in STONE_TONE_MULTIPLIERS) {
         setTone(detail.toneKey);
       }
-      if (detail.stoneName) {
-        setSelectedStoneName(detail.stoneName);
-      }
+      setSelectedStoneName(detail.stoneName ?? null);
       setStep(2);
       setDemoSubmitted(false);
     };
@@ -161,20 +165,16 @@ export default function PricingCalculator() {
   }, [category, currentSize.label, style, tone, selectedStoneName, availableAddons, selectedAddons, priceRange]);
 
   const matchedRealizations = useMemo(() => {
-    const scored = GALLERY_ITEMS.map((item) => {
+    const scored = GALLERY_ITEMS.filter(item => item.category === category).map((item) => {
       let score = 0;
-      if (item.category === category) score += 4;
       if (item.style === style) score += 2;
       if (tone !== 'consult' && item.toneKey === tone) score += 2;
-      if (selectedStoneName && item.stoneName.toLowerCase() === selectedStoneName.toLowerCase()) {
-        score += 3;
-      }
       return { item, score };
     });
 
     scored.sort((a, b) => b.score - a.score);
     return scored.slice(0, 3).map((entry) => entry.item);
-  }, [category, style, tone, selectedStoneName]);
+  }, [category, style, tone]);
 
   const handleDemoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -582,25 +582,20 @@ export default function PricingCalculator() {
                 {/* Dopasowane realizacje z gallery.ts */}
                 <div>
                   <h3 className="font-serif text-3xl text-graphite">
-                    Dopasowane realizacje z pracowni
+                    Inspiracje do Twojego projektu
                   </h3>
                   <p className="mt-1 text-sm text-graphite-muted">
-                    Wybrane na podstawie wybranej kategorii, stylu oraz tonacji kamienia.
+                    Przykładowe zastosowania z wybranej kategorii.
                   </p>
                   <div className="mt-6 grid gap-6 sm:grid-cols-3">
                     {matchedRealizations.map((item) => (
-                      <div key={item.id} className="border-b border-hairline pb-4">
-                        <div
-                          className="mb-3 aspect-[4/3] w-full border border-hairline"
-                          style={{ background: item.placeholderTone }}
-                        />
+                      <div key={item.image} className="border-b border-hairline pb-4">
+                        <img src={`/images/katalog/${item.image}-480.webp`} alt={item.alt} loading="lazy"
+                          className="mb-3 aspect-[4/3] w-full object-cover" width="480" height="360" />
                         <p className="text-[11px] tracking-[0.14em] uppercase text-bronze">
-                          {item.location} · {item.style}
+                          {item.categoryLabel}
                         </p>
                         <h4 className="mt-1 font-serif text-xl text-graphite">{item.title}</h4>
-                        <p className="mt-1 text-xs text-graphite-muted">
-                          {item.stoneName} · {item.dimensions}
-                        </p>
                       </div>
                     ))}
                   </div>

@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { COMPANY } from '../data/company';
 import type { RealizationCategory } from '../data/gallery';
 import { GRANITES } from '../data/granites';
-import { CATEGORY_LABELS, SIZE_OPTIONS, STONE_TONE_MULTIPLIERS } from '../data/pricingConfig';
 import type { AdvisorContextPayload } from './AiAdvisorPanel';
 import AdvisorQuickQuestions from './AdvisorQuickQuestions';
 
@@ -11,23 +10,17 @@ interface ChatMessage {
   content: string;
 }
 
-const DEFAULT_CONTEXT: AdvisorContextPayload = {
-  category: 'nagrobki',
-  categoryLabel: CATEGORY_LABELS.nagrobki,
-  sizeLabel: SIZE_OPTIONS.nagrobki[0].label,
-  style: 'klasyczny',
-  stoneLabel: STONE_TONE_MULTIPLIERS.light.label,
-  selectedStoneName: 'Strzegom',
-  addons: ['Pomiar na miejscu i profesjonalny montaż'],
-  priceMin: 5000,
-  priceMax: 6100,
-};
+interface CategoryPage {
+  title: string;
+  priceCategory?: RealizationCategory;
+  questions?: string[];
+}
 
-const HOVER_HINTS: Record<RealizationCategory, string> = {
-  nagrobki: 'Dobór kamienia i liternictwa →',
-  blaty: 'Poler, satyna czy otwory? →',
-  schody: 'Płomieniowanie i montaż →',
-};
+interface Props {
+  categoryPage?: CategoryPage;
+  quoteHref?: string;
+  quoteLabel?: string;
+}
 
 const formatCurrency = (value: number) =>
   value.toLocaleString('pl-PL').replace(/\s/g, ' ') + ' zł';
@@ -38,15 +31,13 @@ declare global {
   }
 }
 
-export default function FloatingAdvisorWidget() {
-  const [context, setContext] = useState<AdvisorContextPayload>(DEFAULT_CONTEXT);
+export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wycena', quoteLabel = 'Przejdź do wyceny' }: Props) {
+  const [context, setContext] = useState<AdvisorContextPayload | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pricePulse, setPricePulse] = useState(false);
-  const prevPriceRef = useRef<string>(`${DEFAULT_CONTEXT.priceMin}-${DEFAULT_CONTEXT.priceMax}`);
   const chatBodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -85,23 +76,15 @@ export default function FloatingAdvisorWidget() {
     }
   }, [isOpen, messages, isLoading, error]);
 
-  const activeGranite = useMemo(() => {
-    if (!context.selectedStoneName) return GRANITES[0];
-    return (
-      GRANITES.find(
-        (g) => g.name.toLowerCase() === context.selectedStoneName?.toLowerCase()
-      ) ?? GRANITES[0]
-    );
-  }, [context.selectedStoneName]);
+  const activeGranite = GRANITES.find((stone) => stone.name === context?.selectedStoneName);
 
   const sendQuestion = async (
     questionText: string,
-    overrideContext?: AdvisorContextPayload
+    selectedStoneName?: string
   ) => {
     const trimmed = questionText.trim();
     if (!trimmed || isLoading) return;
 
-    const activeCtx = overrideContext ?? context;
     const nextMessages: ChatMessage[] = [...messages, { role: 'user', content: trimmed }];
     setMessages(nextMessages);
     setInput('');
@@ -116,14 +99,9 @@ export default function FloatingAdvisorWidget() {
         body: JSON.stringify({
           messages: nextMessages,
           context: {
-            categoryLabel: activeCtx.categoryLabel,
-            sizeLabel: activeCtx.sizeLabel,
-            style: activeCtx.style,
-            stoneLabel: activeCtx.stoneLabel,
-            selectedStoneName: activeCtx.selectedStoneName,
-            addons: activeCtx.addons,
-            priceMin: activeCtx.priceMin,
-            priceMax: activeCtx.priceMax,
+            ...context,
+            categoryLabel: categoryPage?.title ?? context?.categoryLabel,
+            selectedStoneName: selectedStoneName ?? context?.selectedStoneName,
           },
         }),
       });
@@ -146,18 +124,11 @@ export default function FloatingAdvisorWidget() {
   useEffect(() => {
     if (window.__rygasCalcContext) {
       setContext(window.__rygasCalcContext);
-      prevPriceRef.current = `${window.__rygasCalcContext.priceMin}-${window.__rygasCalcContext.priceMax}`;
     }
 
     const onCalcUpdate = (event: Event) => {
       const customEvent = event as CustomEvent<AdvisorContextPayload>;
       if (customEvent.detail) {
-        const nextKey = `${customEvent.detail.priceMin}-${customEvent.detail.priceMax}`;
-        if (nextKey !== prevPriceRef.current) {
-          prevPriceRef.current = nextKey;
-          setPricePulse(true);
-          window.setTimeout(() => setPricePulse(false), 750);
-        }
         setContext(customEvent.detail);
       }
     };
@@ -166,31 +137,32 @@ export default function FloatingAdvisorWidget() {
       setIsOpen(true);
     };
 
+    window.addEventListener('rygas:calc-updated', onCalcUpdate);
+    window.addEventListener('rygas:open-advisor', onOpenAdvisor);
+    return () => {
+      window.removeEventListener('rygas:calc-updated', onCalcUpdate);
+      window.removeEventListener('rygas:open-advisor', onOpenAdvisor);
+    };
+  }, []);
+
+  useEffect(() => {
     const onAskAboutStone = (event: Event) => {
       const customEvent = event as CustomEvent<{ stoneName?: string; finish?: string }>;
       const stoneName = customEvent.detail?.stoneName;
       const finish = customEvent.detail?.finish;
       setIsOpen(true);
       if (stoneName) {
-        const updatedCtx = { ...context, selectedStoneName: stoneName };
-        setContext(updatedCtx);
+        setContext((current) => current && { ...current, selectedStoneName: stoneName });
         const finishNote = finish ? ` w wykończeniu „${finish}”` : '';
         void sendQuestion(
           `Opowiedz krótko o właściwościach granitu ${stoneName}${finishNote} i do jakich realizacji w naszym regionie sprawdza się najlepiej.`,
-          updatedCtx
+          stoneName
         );
       }
     };
 
-    window.addEventListener('rygas:calc-updated', onCalcUpdate);
-    window.addEventListener('rygas:open-advisor', onOpenAdvisor);
     window.addEventListener('rygas:ask-about-stone', onAskAboutStone);
-
-    return () => {
-      window.removeEventListener('rygas:calc-updated', onCalcUpdate);
-      window.removeEventListener('rygas:open-advisor', onOpenAdvisor);
-      window.removeEventListener('rygas:ask-about-stone', onAskAboutStone);
-    };
+    return () => window.removeEventListener('rygas:ask-about-stone', onAskAboutStone);
   }, [context, messages, isLoading, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -198,79 +170,20 @@ export default function FloatingAdvisorWidget() {
     void sendQuestion(input);
   };
 
-  const hoverSubline = context.selectedStoneName
-    ? `Zapytaj o ${context.selectedStoneName} →`
-    : HOVER_HINTS[context.category];
-
   return (
     <>
-      {/* Desktop: Podwójny słupek po prawej stronie z żywym próbnikiem kamienia */}
-      <div className="fixed top-1/2 right-0 z-40 hidden -translate-y-1/2 flex-col items-end gap-2 md:flex">
-        <a
-          href="#wycena"
-          className={`group flex items-center border-y border-l bg-limestone-alt text-graphite transition-colors duration-300 hover:border-graphite ${
-            pricePulse ? 'border-bronze' : 'border-hairline'
-          }`}
-          aria-label={`Przejdź do wyceny: ${formatCurrency(context.priceMin)} – ${formatCurrency(context.priceMax)}`}
-        >
-          <span className="flex w-11 flex-col items-center justify-center gap-1.5 py-3.5">
-            <span
-              className="h-4 w-4 border border-hairline"
-              style={{ background: activeGranite.textureStyle }}
-              title={activeGranite.name}
-            />
-            <span className="text-[9px] font-medium tracking-[0.18em] uppercase text-bronze">
-              PLN
-            </span>
-          </span>
-          <span className="max-w-0 overflow-hidden whitespace-nowrap border-l border-transparent text-left transition-all duration-300 ease-out group-hover:max-w-[240px] group-hover:border-hairline group-hover:px-4 group-hover:py-3">
-            <span className="block text-[10px] tracking-[0.14em] uppercase text-graphite-muted">
-              {activeGranite.name} · Widełki
-            </span>
-            <span className="tabular-nums font-serif text-lg text-graphite">
-              {formatCurrency(context.priceMin)} – {formatCurrency(context.priceMax)}
-            </span>
-          </span>
-        </a>
-
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Otwórz Doradcę AI"
-          aria-expanded={isOpen}
-          className="group flex cursor-pointer items-center border-y border-l border-bronze bg-graphite text-limestone"
-        >
-          <span className="flex w-11 flex-col items-center justify-center gap-2.5 py-5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping bg-bronze opacity-60"></span>
-              <span className="relative inline-flex h-2 w-2 bg-bronze"></span>
-            </span>
-            <span
-              className="text-[11px] font-medium tracking-[0.2em] uppercase"
-              style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-            >
-              Doradca
-            </span>
-          </span>
-          <span className="max-w-0 overflow-hidden whitespace-nowrap border-l border-transparent text-left transition-all duration-300 ease-out group-hover:max-w-[250px] group-hover:border-bronze/40 group-hover:px-5 group-hover:py-4">
-            <span className="block text-[10px] tracking-[0.16em] uppercase text-[#CBB490]">
-              Asystent AI pracowni
-            </span>
-            <span className="font-serif text-xl text-limestone">{hoverSubline}</span>
-          </span>
-        </button>
-      </div>
-
-      {/* Mobile: dyskretny uchwyt nad dolnym paskiem */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
+        aria-label="Doradca AI — otwórz rozmowę"
         aria-expanded={isOpen}
-        className="fixed right-4 bottom-20 z-40 flex min-h-11 cursor-pointer items-center gap-2.5 border border-bronze bg-graphite px-4 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-limestone md:hidden"
+        className="fixed right-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/50 bg-graphite px-4 py-2 text-xs font-medium text-white shadow-md transition-colors hover:bg-[#353733] focus-visible:outline-2 focus-visible:outline-offset-2 md:right-6 md:bottom-6"
       >
-        <span className="h-2 w-2 bg-bronze"></span>
-        <span>Doradca AI</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M20 11.5a7.8 7.8 0 0 1-8 7.5 9.2 9.2 0 0 1-3.1-.55L4 20l1.2-4.1A7.15 7.15 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z" />
+        </svg>
+        Doradca AI
       </button>
 
       {/* Wysuwany panel boczny (Drawer) z Doradcą AI */}
@@ -289,11 +202,11 @@ export default function FloatingAdvisorWidget() {
         <div className="shrink-0 border-b border-hairline px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div
+              {activeGranite && <div
                 className="mt-1 h-11 w-11 shrink-0 border border-hairline"
                 style={{ background: activeGranite.textureStyle }}
                 title={`Wybrany kamień: ${activeGranite.name}`}
-              />
+              />}
               <div>
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
                   Doradca AI · Pracownia Rygas
@@ -316,19 +229,19 @@ export default function FloatingAdvisorWidget() {
 
           {/* Pasek kontekstu aktywnego w szufladzie */}
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3 text-[11px] text-graphite-muted">
-            <span className="border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite">
-              {context.categoryLabel}
-            </span>
-            <span className="border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite">
+            {(categoryPage || context) && <span className="border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite">
+              {categoryPage?.title ?? context?.categoryLabel}
+            </span>}
+            {activeGranite && <span className="border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite">
               {activeGranite.name}
-            </span>
-            <a
-              href="#wycena"
+            </span>}
+            {context && <a
+              href={quoteHref}
               onClick={closeAdvisor}
               className="tabular-nums border border-hairline bg-limestone-alt px-2.5 py-1 text-graphite hover:border-graphite"
             >
               {formatCurrency(context.priceMin)} – {formatCurrency(context.priceMax)}
-            </a>
+            </a>}
           </div>
         </div>
 
@@ -352,7 +265,8 @@ export default function FloatingAdvisorWidget() {
               )}
             </div>
             <AdvisorQuickQuestions
-              category={context.category}
+              category={categoryPage?.priceCategory ?? context?.category}
+              pageQuestions={categoryPage?.questions}
               isLoading={isLoading}
               onAsk={(question) => void sendQuestion(question)}
             />
@@ -386,11 +300,11 @@ export default function FloatingAdvisorWidget() {
                   {isLastAssistant && (
                     <div className="mt-2.5 flex flex-wrap gap-4 pl-4 text-[11px] tracking-[0.12em] uppercase">
                       <a
-                        href="#wycena"
+                        href={quoteHref}
                         onClick={closeAdvisor}
                         className="text-graphite underline hover:text-bronze"
                       >
-                        Dopasuj w wycenie →
+                        {quoteLabel} →
                       </a>
                       <a
                         href={COMPANY.phoneHref}
@@ -452,11 +366,11 @@ export default function FloatingAdvisorWidget() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-graphite-muted">
             <a
-              href="#wycena"
+              href={quoteHref}
               onClick={closeAdvisor}
               className="tracking-[0.1em] uppercase hover:text-graphite"
             >
-              Przejdź do wyceny ↑
+              {quoteLabel} →
             </a>
             <a
               href={COMPANY.phoneHref}

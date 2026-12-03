@@ -1,0 +1,128 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import MobileStickyBar from '../../components/MobileStickyBar.astro';
+import FloatingAdvisorWidget from '../../components/FloatingAdvisorWidget';
+import { CATEGORIES, CATEGORY_DETAILS } from '../../data/catalog';
+import { COMPANY } from '../../data/company';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const details = CATEGORY_DETAILS[category.slug];
+const related = CATEGORIES.find((item) => item.slug === details.related)!;
+const quoteHref = details.quoteCategory ? `/?kategoria=${details.quoteCategory}#wycena` : '/#kontakt';
+const quoteLabel = details.quoteCategory ? 'Przejdź do wyceny' : 'Kontakt z pracownią';
+const imageUrl = (image: string, width: number) => `/images/katalog/${image}-${width}.webp`;
+const srcSet = (image: string) => [480, 960, 1600].map((width) => `${imageUrl(image, width)} ${width}w`).join(', ');
+---
+<Layout title={`${category.title} • ${COMPANY.fullName}`} description={category.description}>
+  <Navbar quoteHref={quoteHref} quoteLabel={details.quoteCategory ? 'Wstępna wycena' : 'Zapytaj o wycenę'} />
+  <main id="tresc" class="catalog-detail" data-category={category.slug}>
+    <header class="category-intro detail-width">
+      <a class="return-link" href="/#oferta"><span aria-hidden="true">←</span> Wszystkie kategorie</a>
+      <div class="category-title">
+        <h1>{category.title}</h1>
+        <p>{category.description}</p>
+      </div>
+    </header>
+
+    <figure class="opening-image detail-width">
+      <img src={imageUrl(category.image, 960)} srcset={srcSet(category.image)} sizes="(max-width: 700px) 100vw, 94vw" alt={category.alt} fetchpriority="high" />
+      <figcaption>Inspiracja <span aria-hidden="true">/</span> {category.title}</figcaption>
+    </figure>
+
+    <section class="choice-guide detail-width" aria-labelledby="wybor-kamienia">
+      <div class="choice-text">
+        <h2 id="wybor-kamienia">{details.heading}</h2>
+        <dl>
+          {details.points.map((point) => (
+            <div>
+              <dt>{point.title}</dt>
+              <dd>{point.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="detail-link" href="/#granity">Zobacz wzornik granitu <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="detail-photo">
+        <img src={imageUrl(details.detailImage, 480)} srcset={srcSet(details.detailImage)} sizes="(min-width: 800px) 43vw, 92vw" alt={details.detailAlt} loading="lazy" decoding="async" />
+        <figcaption>{details.photoCaption}</figcaption>
+      </figure>
+    </section>
+
+    <section class="quote-band" aria-labelledby="przygotowanie">
+      <div class="quote-layout detail-width">
+        <h2 id="przygotowanie">Co przygotować<br /> do wyceny?</h2>
+        <div>
+          <p>{details.prepare}</p>
+          <div class="contact-actions">
+            <a class="quote-link" href={quoteHref}>{quoteLabel} <span aria-hidden="true">↗</span></a>
+            <a class="detail-link" href={COMPANY.phoneHref}>Zadzwoń {COMPANY.phone}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="related-category detail-width" aria-label="Powiązana kategoria">
+      <span>Zobacz także</span>
+      <a href={`/oferta/${related.slug}/`}>{related.title} <span aria-hidden="true">→</span></a>
+    </nav>
+  </main>
+  <Footer />
+  <MobileStickyBar quoteHref={quoteHref} quoteLabel={details.quoteCategory ? 'Wstępna wycena' : 'Kontakt z pracownią'} />
+  <FloatingAdvisorWidget client:load categoryPage={{ title: category.title, priceCategory: details.quoteCategory, questions: details.questions }} quoteHref={quoteHref} quoteLabel={quoteLabel} />
+</Layout>
+
+<style>
+  .catalog-detail { background: #faf9f7; color: #242522; }
+  .detail-width { width: min(91%, 88rem); margin-inline: auto; }
+  .category-intro { padding-block: clamp(1.3rem, 3.2vw, 3.3rem) clamp(1.6rem, 4vw, 3.75rem); }
+  .return-link, .detail-link { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.75rem; font-size: .85rem; font-weight: 500; }
+  .return-link { color: #4a4b46; }
+  .return-link:hover, .detail-link:hover { text-decoration: underline; text-underline-offset: .26em; }
+  .category-title { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(16rem, .7fr); gap: 2rem; align-items: end; margin-top: clamp(1rem, 3vw, 3rem); }
+  .category-title h1 { font-size: clamp(3rem, 6.7vw, 6.9rem); line-height: .96; letter-spacing: -.05em; text-wrap: balance; }
+  .category-title p, .choice-text dd { color: #494a45; line-height: 1.65; }
+  .category-title p { font-size: clamp(.94rem, 1.3vw, 1.08rem); }
+  .opening-image img, .detail-photo img { display: block; width: 100%; object-fit: cover; background: #c9c6bf; }
+  .opening-image img { aspect-ratio: 2.6; max-height: 40rem; }
+  [data-category="nagrobki"] .opening-image img { object-position: 50% 56%; }
+  [data-category="podlogi"] .opening-image img { object-position: 50% 87%; }
+  [data-category="lazienki"] .opening-image img { object-position: 50% 68%; }
+  figcaption { margin-top: .65rem; font-size: .78rem; color: #555650; }
+  figcaption span { display: inline-block; margin: 0 .25em; color: #797a74; }
+  .choice-guide { padding-block: clamp(3.75rem, 8vw, 8rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 8vw, 8rem); }
+  .choice-text h2, .quote-band h2 { font-size: clamp(2.5rem, 4.7vw, 5rem); letter-spacing: -.04em; line-height: 1; text-wrap: balance; }
+  .choice-text dl { margin-block: 1.75rem 1rem; }
+  .choice-text dl > div { border-top: 1px solid #d5d4ce; padding-block: 1rem; }
+  .choice-text dt { margin-bottom: .4rem; font-weight: 600; }
+  .choice-text dd { font-size: .94rem; }
+  .detail-photo img { aspect-ratio: 1.14; }
+  .quote-band { background: #242522; color: #faf9f7; }
+  .quote-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 8vw, 8rem); padding-block: clamp(2.8rem, 6vw, 6rem); align-items: center; }
+  .quote-layout p { color: #eeede8; line-height: 1.7; }
+  .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin-top: 1.5rem; }
+  .quote-link { display: inline-flex; justify-content: space-between; align-items: center; gap: 1.35rem; min-height: 2.8rem; padding: .65rem 1.1rem; background: #faf9f7; color: #242522; font-size: .85rem; font-weight: 600; }
+  .quote-link:hover { background: #e5e3dd; }
+  .related-category { padding-block: clamp(2.7rem, 5vw, 5rem); }
+  .related-category > span { display: block; margin-bottom: .65rem; color: #555650; font-size: .8rem; }
+  .related-category a { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 1.6rem; font: 400 clamp(2.3rem, 4.7vw, 4.2rem)/1.05 var(--font-serif); letter-spacing: -.04em; }
+  .related-category a span { font: 400 .6em var(--font-sans); }
+  .related-category a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  .catalog-detail :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (max-width: 48rem) {
+    .category-title, .choice-guide, .quote-layout { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    .opening-image img { aspect-ratio: 1.4; }
+    .choice-guide { gap: 1.75rem; }
+    .detail-photo img { aspect-ratio: 1.6; }
+    .quote-layout h2 br { display: none; }
+    .related-category a { gap: .85rem; }
+  }
+</style>
