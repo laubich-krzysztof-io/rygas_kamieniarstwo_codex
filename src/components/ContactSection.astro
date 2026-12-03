@@ -68,27 +68,23 @@ import { COMPANY } from '../data/company';
 
       <div class="lg:col-span-7">
         <div class="overflow-hidden border border-hairline bg-limestone shadow-[0_12px_36px_rgba(20,20,20,0.05)]">
-          <div
-            id="google-map-wrapper"
-            class="group relative aspect-[16/10] min-h-[340px] w-full cursor-pointer overflow-hidden bg-limestone-alt"
-          >
-            <iframe
-              id="google-map-iframe"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(`${COMPANY.fullName}, ${COMPANY.address.street}, ${COMPANY.address.postalCity}`)}&ll=${COMPANY.coordinates.lat},${COMPANY.coordinates.lng}&hl=pl&z=15&output=embed`}
-              title={`Mapa dojazdu Google Maps — ${COMPANY.fullName}, ${COMPANY.address.street}`}
-              class="pointer-events-none h-full w-full border-0 grayscale-[20%] contrast-[1.03] transition-[filter] duration-300 group-hover:grayscale-0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-            ></iframe>
-
-            <div
-              id="map-interact-hint"
-              class="pointer-events-none absolute right-4 bottom-4 border border-hairline bg-limestone/95 px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-graphite shadow-sm backdrop-blur-sm transition-opacity duration-200"
-            >
-              Kliknij mapę, aby przybliżać i przesuwać
-            </div>
-          </div>
+          <details id="google-map" class="group" hidden>
+            <summary class="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-2 bg-limestone-alt px-5 py-3 focus-visible:outline-offset-[-3px]">
+              <span class="font-medium">Mapa dojazdu</span>
+              <span class="text-sm text-graphite-muted group-open:hidden">Pokaż mapę <span aria-hidden="true">↓</span></span>
+              <span class="hidden text-sm text-graphite-muted group-open:inline">Zwiń mapę <span aria-hidden="true">↑</span></span>
+            </summary>
+            <template>
+              <iframe
+                id="google-map-iframe"
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(`${COMPANY.fullName}, ${COMPANY.address.street}, ${COMPANY.address.postalCity}`)}&ll=${COMPANY.coordinates.lat},${COMPANY.coordinates.lng}&hl=pl&z=15&output=embed`}
+                title={`Mapa dojazdu Google Maps — ${COMPANY.fullName}, ${COMPANY.address.street}`}
+                class="block aspect-[16/10] min-h-[240px] w-full border-0 bg-limestone-alt"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+              ></iframe>
+            </template>
+          </details>
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-hairline bg-limestone px-5 py-4">
             <p class="text-xs text-graphite-muted">
@@ -99,7 +95,7 @@ import { COMPANY } from '../data/company';
                 href={`https://www.google.com/maps/dir/?api=1&destination=${COMPANY.coordinates.lat},${COMPANY.coordinates.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="border border-graphite bg-graphite px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-[#FF0000] hover:bg-[#FF0000]"
+                class="inline-flex min-h-11 items-center border border-graphite bg-graphite px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze"
               >
                 Wyznacz trasę ↗
               </a>
@@ -107,7 +103,7 @@ import { COMPANY } from '../data/company';
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${COMPANY.fullName}, ${COMPANY.address.street}, ${COMPANY.address.postalCity}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="border border-graphite px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-graphite transition-colors hover:bg-graphite hover:text-limestone"
+                class="inline-flex min-h-11 items-center border border-graphite px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-graphite transition-colors hover:bg-graphite hover:text-limestone"
               >
                 Otwórz w Google Maps ↗
               </a>
@@ -120,24 +116,12 @@ import { COMPANY } from '../data/company';
 </section>
 
 <script>
-  const wrapper = document.getElementById('google-map-wrapper');
-  const iframe = document.getElementById('google-map-iframe');
-  const hint = document.getElementById('map-interact-hint');
-
-  if (wrapper && iframe) {
-    const activateMap = () => {
-      iframe.classList.remove('pointer-events-none', 'grayscale-[20%]');
-      iframe.classList.add('pointer-events-auto', 'grayscale-0');
-      if (hint) hint.classList.add('opacity-0');
-    };
-
-    const deactivateMap = () => {
-      iframe.classList.add('pointer-events-none', 'grayscale-[20%]');
-      iframe.classList.remove('pointer-events-auto', 'grayscale-0');
-      if (hint) hint.classList.remove('opacity-0');
-    };
-
-    wrapper.addEventListener('click', activateMap);
-    wrapper.addEventListener('mouseleave', deactivateMap);
+  const map = document.querySelector<HTMLDetailsElement>('#google-map');
+  const template = map?.querySelector('template');
+  if (map && template) {
+    map.hidden = false;
+    map.addEventListener('toggle', () => {
+      if (map.open && template.isConnected) template.replaceWith(template.content);
+    });
   }
 </script>

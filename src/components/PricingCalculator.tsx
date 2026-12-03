@@ -45,6 +45,9 @@ export default function PricingCalculator() {
   const [clientCity, setClientCity] = useState('');
   const [clientNote, setClientNote] = useState('');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const demoSummaryHeading = useRef<HTMLParagraphElement>(null);
+  const clientNameInput = useRef<HTMLInputElement>(null);
+  const focusDemoResult = useRef(false);
 
   const goToStep = (nextStep: StepNumber) => {
     if (nextStep === step) return;
@@ -59,6 +62,12 @@ export default function PricingCalculator() {
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ block: 'start' });
   }, [step]);
+
+  useEffect(() => {
+    if (!focusDemoResult.current) return;
+    focusDemoResult.current = false;
+    (demoSubmitted ? demoSummaryHeading.current : clientNameInput.current)?.focus();
+  }, [demoSubmitted]);
 
   const handleCategoryChange = (nextCategory: RealizationCategory) => {
     setCategory(nextCategory);
@@ -179,6 +188,7 @@ export default function PricingCalculator() {
   const handleDemoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName.trim() || !clientPhone.trim()) return;
+    focusDemoResult.current = true;
     setDemoSubmitted(true);
   };
 
@@ -606,10 +616,10 @@ export default function PricingCalculator() {
                 {/* Formularz kontaktowy (tryb demo) */}
                 <div className="border-t border-hairline pt-8">
                   <h3 className="font-serif text-3xl text-graphite">
-                    Wyślij zapytanie o dokładną wycenę
+                    Podsumowanie wstępnej wyceny
                   </h3>
                   <p className="mt-1 text-sm text-graphite-muted">
-                    Formularz działa w trybie demonstracyjnym — najszybciej skontaktujesz się telefonicznie pod numerem{' '}
+                    Formularz demo pokazuje podsumowanie na ekranie. Zapytanie przekażesz pracowni pod numerem{' '}
                     <a href={COMPANY.phoneHref} className="text-graphite underline">
                       {COMPANY.phone}
                     </a>
@@ -618,24 +628,27 @@ export default function PricingCalculator() {
 
                   {demoSubmitted ? (
                     <div className="mt-6 border-l-2 border-bronze bg-limestone-alt p-6">
-                      <p className="text-xs font-medium tracking-[0.16em] uppercase text-bronze">
-                        Tryb demo · Podsumowanie zgłoszenia
+                      <p ref={demoSummaryHeading} tabIndex={-1} className="text-xs font-medium tracking-[0.16em] uppercase text-bronze">
+                        Tryb demo · Twoje podsumowanie
                       </p>
-                      <p className="mt-2 font-serif text-2xl text-graphite">
-                        Dziękujemy, {clientName}.
+                      <p className="mt-2 font-serif text-2xl wrap-anywhere text-graphite">
+                        Dziękujemy, {clientName.trim()}.
                       </p>
                       <p className="mt-2 text-base text-graphite-muted">
                         Twoja konfiguracja ({CATEGORY_LABELS[category]}, {currentSize.label}, widełki{' '}
-                        {formatCurrency(priceRange.min)} – {formatCurrency(priceRange.max)}) jest gotowa. W wersji produkcyjnej trafi bezpośrednio do pracowni — teraz zadzwoń pod{' '}
+                        {formatCurrency(priceRange.min)} – {formatCurrency(priceRange.max)}) jest gotowa. Aby umówić pomiar, zadzwoń pod{' '}
                         <a href={COMPANY.phoneHref} className="font-medium text-graphite underline">
                           {COMPANY.phone}
                         </a>
-                        , aby umówić pomiar.
+                        .
                       </p>
                       <button
                         type="button"
-                        onClick={() => setDemoSubmitted(false)}
-                        className="mt-4 cursor-pointer border border-graphite px-4 py-2 text-xs tracking-[0.12em] uppercase text-graphite"
+                        onClick={() => {
+                          focusDemoResult.current = true;
+                          setDemoSubmitted(false);
+                        }}
+                        className="mt-4 min-h-11 cursor-pointer border border-graphite px-4 py-2 text-xs tracking-[0.12em] uppercase text-graphite"
                       >
                         Edytuj dane
                       </button>
@@ -651,7 +664,9 @@ export default function PricingCalculator() {
                         </label>
                         <input
                           id="calc-client-name"
+                          ref={clientNameInput}
                           type="text"
+                          autoComplete="name"
                           required
                           value={clientName}
                           onChange={(e) => setClientName(e.target.value)}
@@ -669,6 +684,7 @@ export default function PricingCalculator() {
                         <input
                           id="calc-client-phone"
                           type="tel"
+                          autoComplete="tel"
                           required
                           value={clientPhone}
                           onChange={(e) => setClientPhone(e.target.value)}
@@ -686,6 +702,7 @@ export default function PricingCalculator() {
                         <input
                           id="calc-client-city"
                           type="text"
+                          autoComplete="address-level2"
                           value={clientCity}
                           onChange={(e) => setClientCity(e.target.value)}
                           placeholder="Gdzie planowana jest realizacja?"
@@ -720,7 +737,7 @@ export default function PricingCalculator() {
                           type="submit"
                           className="cursor-pointer border border-graphite bg-graphite px-8 py-4 text-xs font-medium tracking-[0.14em] uppercase text-limestone transition-colors hover:border-bronze hover:bg-bronze"
                         >
-                          Wyślij zapytanie (tryb demo)
+                          Pokaż podsumowanie
                         </button>
                       </div>
                     </form>

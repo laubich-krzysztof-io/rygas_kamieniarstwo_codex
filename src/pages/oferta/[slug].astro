@@ -24,7 +24,7 @@ const srcSet = (image: string) => [480, 960, 1600].map((width) => `${imageUrl(im
 ---
 <Layout title={`${category.title} • ${COMPANY.fullName}`} description={category.description}>
   <Navbar quoteHref={quoteHref} quoteLabel={details.quoteCategory ? 'Wstępna wycena' : 'Zapytaj o wycenę'} />
-  <main id="tresc" class="catalog-detail" data-category={category.slug}>
+  <main id="tresc" tabindex="-1" class="catalog-detail" data-category={category.slug}>
     <header class="category-intro detail-width">
       <a class="return-link" href="/#oferta"><span aria-hidden="true">←</span> Wszystkie kategorie</a>
       <div class="category-title">
