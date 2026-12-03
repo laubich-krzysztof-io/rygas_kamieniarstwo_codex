@@ -8,9 +8,10 @@ const photos = [
 const srcSet = (id: string) => [480, 960, 1600]
   .map(width => `/images/katalog/${id}-${width}.webp ${width}w`).join(', ');
 const [cover, ...following] = photos;
+const filmStep = 100 / (photos.length + 1);
 ---
 <section class="catalog-hero" aria-labelledby="catalog-hero-title">
-  <div class="catalog-hero__film" style={`--film-end: -${photos.length * 100}%`}>
+  <div class="catalog-hero__film" style={`--film-end: -${photos.length * 100}%; --film-one: -${filmStep}%; --film-two: -${filmStep * 2}%; --film-three: -${filmStep * 3}%`}>
     <picture data-frame={cover.id}>
       <source media="(max-width: 430px)" srcset={`/images/katalog/${cover.id}-480.webp`} />
       <img src={`/images/katalog/${cover.id}-960.webp`} srcset={srcSet(cover.id)}
@@ -36,7 +37,7 @@ const [cover, ...following] = photos;
 <style>
   .catalog-hero { position:relative; isolation:isolate; overflow:clip; display:grid; align-items:end; min-height:340px; height:clamp(340px,56svh,680px); background:#38342c; color:white; }
   .catalog-hero__film, .catalog-hero::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
-  .catalog-hero__film { display:flex; --film-duration: 176s; }
+  .catalog-hero__film { display:flex; --film-duration: 14.4s; }
   .catalog-hero picture { display:block; flex:0 0 100%; height:100%; min-width:0; }
   .catalog-hero img { display:block; width:100%; height:100%; object-fit:cover; }
   [data-frame="hero"] img { object-position:50% 85%; }
@@ -52,7 +53,6 @@ const [cover, ...following] = photos;
   .catalog-hero__link:hover { border-color:white; }
   @media(max-width:42rem) {
     .catalog-hero { min-height:21rem; height:clamp(21rem,47svh,29rem); }
-    .catalog-hero__film { --film-duration: 100s; }
     [data-frame="hero"] img { object-position:54% 60%; }
     h1 { font-size:clamp(3.7rem,12.5vw,5.25rem); }
     h1 em { display:block; }
@@ -60,7 +60,14 @@ const [cover, ...following] = photos;
     .catalog-hero__copy p { font-size:.67rem; }
   }
   @keyframes hero-film-left {
-    to { transform:translateX(var(--film-end)); }
+    0%, 18.056% { transform:translateX(0); }
+    25% { transform:translateX(var(--film-one)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    43.056% { transform:translateX(var(--film-one)); }
+    50% { transform:translateX(var(--film-two)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    68.056% { transform:translateX(var(--film-two)); }
+    75% { transform:translateX(var(--film-three)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    93.056% { transform:translateX(var(--film-three)); }
+    100% { transform:translateX(var(--film-end)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
   }
   @media (prefers-reduced-motion:no-preference) {
     :global(html[data-motion-ready]) .catalog-hero[data-film-ready] .catalog-hero__film {

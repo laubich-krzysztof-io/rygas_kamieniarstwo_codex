@@ -11,8 +11,8 @@ export const COMPANY = {
     region: 'Dolny Śląsk',
     full: 'Pasiecznik 2, 59-623 Pasiecznik (gm. Lubomierz)',
   },
-  phone: '691 172 604',
-  phoneHref: 'tel:+48691172604',
+  phone: '537 419 388',
+  phoneHref: 'tel:+48537419388',
   hours: 'Ustalamy telefonicznie',
   serviceArea: [
     'Pasiecznik',

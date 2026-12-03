@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COMPANY } from '../data/company';
 import type { RealizationCategory } from '../data/gallery';
 import AdvisorQuickQuestions from './AdvisorQuickQuestions';
 
@@ -68,7 +69,7 @@ export default function AiAdvisorPanel({ context }: { context: AdvisorContextPay
 
       setMessages((prev) => [...prev, { role: 'assistant', content: data.reply! }]);
     } catch {
-      setError('Błąd połączenia z serwerem. Spróbuj ponownie lub zadzwoń: 691 172 604.');
+      setError(`Błąd połączenia z serwerem. Spróbuj ponownie lub zadzwoń: ${COMPANY.phone}.`);
     } finally {
       setIsLoading(false);
     }

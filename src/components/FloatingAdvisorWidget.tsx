@@ -115,7 +115,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
 
       setMessages((prev) => [...prev, { role: 'assistant', content: data.reply! }]);
     } catch {
-      setError('Błąd połączenia z serwerem. Spróbuj ponownie lub zadzwoń: 691 172 604.');
+      setError(`Błąd połączenia z serwerem. Spróbuj ponownie lub zadzwoń: ${COMPANY.phone}.`);
     } finally {
       setIsLoading(false);
     }
