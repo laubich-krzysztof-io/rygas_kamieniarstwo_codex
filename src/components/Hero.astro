@@ -60,14 +60,15 @@ const filmStep = 100 / (photos.length + 1);
     .catalog-hero__copy p { font-size:.67rem; }
   }
   @keyframes hero-film-left {
-    0%, 18.056% { transform:translateX(0); }
-    25% { transform:translateX(var(--film-one)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    0% { transform:translateX(0); }
+    18.056% { transform:translateX(0); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    25% { transform:translateX(var(--film-one)); }
     43.056% { transform:translateX(var(--film-one)); }
-    50% { transform:translateX(var(--film-two)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    50% { transform:translateX(var(--film-two)); }
     68.056% { transform:translateX(var(--film-two)); }
-    75% { transform:translateX(var(--film-three)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    75% { transform:translateX(var(--film-three)); }
     93.056% { transform:translateX(var(--film-three)); }
-    100% { transform:translateX(var(--film-end)); animation-timing-function:cubic-bezier(.4, 0, .2, 1); }
+    100% { transform:translateX(var(--film-end)); }
   }
   @media (prefers-reduced-motion:no-preference) {
     :global(html[data-motion-ready]) .catalog-hero[data-film-ready] .catalog-hero__film {
