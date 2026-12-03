@@ -4,6 +4,7 @@ import type { RealizationCategory } from '../data/gallery';
 import { GRANITES } from '../data/granites';
 import type { AdvisorContextPayload } from './AiAdvisorPanel';
 import AdvisorQuickQuestions from './AdvisorQuickQuestions';
+import '../styles/advisor.css';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -78,10 +79,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
 
   const activeGranite = GRANITES.find((stone) => stone.name === context?.selectedStoneName);
 
-  const sendQuestion = async (
-    questionText: string,
-    selectedStoneName?: string
-  ) => {
+  const sendQuestion = async (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed || isLoading) return;
 
@@ -101,7 +99,6 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
           context: {
             ...context,
             categoryLabel: categoryPage?.title ?? context?.categoryLabel,
-            selectedStoneName: selectedStoneName ?? context?.selectedStoneName,
           },
         }),
       });
@@ -154,16 +151,13 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
       if (stoneName) {
         setContext((current) => current && { ...current, selectedStoneName: stoneName });
         const finishNote = finish ? ` w wykończeniu „${finish}”` : '';
-        void sendQuestion(
-          `Opowiedz krótko o właściwościach granitu ${stoneName}${finishNote} i do jakich realizacji w naszym regionie sprawdza się najlepiej.`,
-          stoneName
-        );
+        setInput(`Gdzie sprawdzi się granit ${stoneName}${finishNote}?`);
       }
     };
 
     window.addEventListener('rygas:ask-about-stone', onAskAboutStone);
     return () => window.removeEventListener('rygas:ask-about-stone', onAskAboutStone);
-  }, [context, messages, isLoading, isOpen]);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,18 +172,19 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
         aria-haspopup="dialog"
         aria-label="Doradca AI — otwórz rozmowę"
         aria-expanded={isOpen}
-        className="fixed right-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/50 bg-graphite px-4 py-2 text-xs font-medium text-white shadow-md transition-colors hover:bg-[#353733] focus-visible:outline-2 focus-visible:outline-offset-2 md:right-6 md:bottom-6"
+        aria-controls="advisor-drawer"
+        className="advisor-launcher"
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M20 11.5a7.8 7.8 0 0 1-8 7.5 9.2 9.2 0 0 1-3.1-.55L4 20l1.2-4.1A7.15 7.15 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z" />
-        </svg>
+        <span className="advisor-mark" aria-hidden="true" />
         Doradca AI
       </button>
 
       {/* Wysuwany panel boczny (Drawer) z Doradcą AI */}
       <dialog
         ref={dialogRef}
-        aria-label="Doradca AI Kamieniarstwo Marcin Rygas"
+        id="advisor-drawer"
+        aria-labelledby="advisor-title"
+        aria-describedby="advisor-disclosure"
         onCancel={(event) => {
           event.preventDefault();
           closeAdvisor();
@@ -197,23 +192,19 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
         onClick={(event) => {
           if (event.target === event.currentTarget) closeAdvisor();
         }}
-        className="fixed top-[var(--chat-top,0px)] right-0 bottom-auto left-auto m-0 h-[var(--chat-height,100dvh)] max-h-none w-full max-w-md flex-col overflow-y-auto overscroll-contain border-l border-graphite bg-limestone text-graphite open:flex backdrop:bg-graphite/45"
+        className="advisor-drawer fixed top-[var(--chat-top,0px)] right-0 bottom-auto left-auto m-0 h-[var(--chat-height,100dvh)] max-h-none w-full max-w-md flex-col overflow-y-auto overscroll-contain border-l border-graphite bg-limestone text-graphite open:flex backdrop:bg-graphite/45"
       >
         <div className="shrink-0 border-b border-hairline px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              {activeGranite && <div
-                className="mt-1 h-11 w-11 shrink-0 border border-hairline"
-                style={{ background: activeGranite.textureStyle }}
-                title={`Wybrany kamień: ${activeGranite.name}`}
-              />}
+              <span className="advisor-mark" aria-hidden="true" />
               <div>
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
-                  Doradca AI · Pracownia Rygas
+                  Pracownia Rygas
                 </p>
-                <h3 className="mt-0.5 font-serif text-2xl text-graphite md:text-3xl">
-                  Konsultacja online
-                </h3>
+                <h2 id="advisor-title" className="mt-0.5 font-serif text-2xl text-graphite md:text-3xl">
+                  Doradca AI
+                </h2>
               </div>
             </div>
 
@@ -226,6 +217,10 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
               ×
             </button>
           </div>
+
+          <p id="advisor-disclosure" className="mt-3 border-l-2 border-bronze bg-limestone-alt px-3 py-2 text-sm leading-snug text-graphite">
+            Rozmawiasz z programem AI. Odpowiedzi są generowane automatycznie.
+          </p>
 
           {/* Pasek kontekstu aktywnego w szufladzie */}
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3 text-[11px] text-graphite-muted">
@@ -292,7 +287,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
                     }`}
                   >
                     <p className="mb-1 text-[11px] font-medium tracking-[0.14em] uppercase text-bronze">
-                      {msg.role === 'user' ? 'Twoje pytanie' : 'Doradca pracowni Rygas'}
+                      {msg.role === 'user' ? 'Twoje pytanie' : 'Doradca AI'}
                     </p>
                     <p className="whitespace-pre-line wrap-anywhere text-sm leading-relaxed">{msg.content}</p>
                   </div>
@@ -351,7 +346,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isLoading}
-                placeholder="Wpisz pytanie o kamień lub montaż..."
+                placeholder="Wpisz pytanie…"
                 className="min-w-0 flex-1 border border-hairline bg-limestone px-3 py-3 text-base text-graphite focus:border-graphite focus:outline-none disabled:opacity-60"
               />
               <button
