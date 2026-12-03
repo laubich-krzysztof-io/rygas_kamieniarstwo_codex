@@ -1,11 +1,32 @@
+---
+const photos = [
+  { id: 'hero', alt: 'Ciemny kamienny blat na tle drewna w kuchni' },
+  { id: 'kuchnia', alt: 'Jasna wyspa kuchenna z użyłkowanym kamiennym bokiem' },
+  { id: 'schody', alt: 'Światło i cień na szarych kamiennych stopniach' },
+  { id: 'lazienka', alt: 'Użyłkowany blat przy umywalce na tle ciepłej okładziny' },
+];
+const srcSet = (id: string) => [480, 960, 1600]
+  .map(width => `/images/katalog/${id}-${width}.webp ${width}w`).join(', ');
+const [cover, ...following] = photos;
+---
 <section class="catalog-hero" aria-labelledby="catalog-hero-title">
-  <picture>
-    <source media="(max-width: 430px)" srcset="/images/katalog/hero-480.webp" />
-    <img src="/images/katalog/hero-960.webp"
-      srcset="/images/katalog/hero-480.webp 480w, /images/katalog/hero-960.webp 960w, /images/katalog/hero-1600.webp 1600w"
-      sizes="100vw" width="1600" height="1067" fetchpriority="high"
-      alt="Ciemny kamienny blat na tle drewna w kuchni" />
-  </picture>
+  <div class="catalog-hero__film" style={`--film-end: -${photos.length * 100}%`}>
+    <picture data-frame={cover.id}>
+      <source media="(max-width: 430px)" srcset={`/images/katalog/${cover.id}-480.webp`} />
+      <img src={`/images/katalog/${cover.id}-960.webp`} srcset={srcSet(cover.id)}
+        sizes="100vw" width="1600" height="1067" fetchpriority="high" alt={cover.alt} />
+    </picture>
+  </div>
+  <template data-following-frames>
+    {[...following, cover].map((photo, index) => (
+      <picture data-frame={photo.id} aria-hidden={index === following.length ? 'true' : undefined}>
+        <source media="(max-width: 430px)" srcset={`/images/katalog/${photo.id}-480.webp`} />
+        <img src={`/images/katalog/${photo.id}-960.webp`} srcset={srcSet(photo.id)}
+          sizes="100vw" width="1600" height="1067" decoding="async" fetchpriority="low"
+          alt={index === following.length ? '' : photo.alt} />
+      </picture>
+    ))}
+  </template>
   <div class="catalog-hero__copy">
     <p>Kamieniarstwo Marcin Rygas · od 2004 roku</p>
     <h1 id="catalog-hero-title">Kamień <em>na wymiar.</em></h1>
@@ -13,11 +34,16 @@
   </div>
 </section>
 <style>
-  .catalog-hero { position:relative; isolation:isolate; display:grid; align-items:end; min-height:340px; height:clamp(340px,56svh,680px); background:#38342c; color:white; }
-  .catalog-hero img, .catalog-hero::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
-  .catalog-hero picture { display:contents; }
-  .catalog-hero img { object-fit:cover; object-position:50% 85%; }
-  .catalog-hero::after { content:""; background:linear-gradient(90deg,rgba(17,17,14,.38),transparent 74%),linear-gradient(0deg,rgba(13,15,12,.64),transparent 68%); }
+  .catalog-hero { position:relative; isolation:isolate; overflow:clip; display:grid; align-items:end; min-height:340px; height:clamp(340px,56svh,680px); background:#38342c; color:white; }
+  .catalog-hero__film, .catalog-hero::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .catalog-hero__film { display:flex; --film-duration: 176s; }
+  .catalog-hero picture { display:block; flex:0 0 100%; height:100%; min-width:0; }
+  .catalog-hero img { display:block; width:100%; height:100%; object-fit:cover; }
+  [data-frame="hero"] img { object-position:50% 85%; }
+  [data-frame="kuchnia"] img { object-position:52% 64%; }
+  [data-frame="schody"] img { object-position:50% 60%; }
+  [data-frame="lazienka"] img { object-position:50% 72%; }
+  .catalog-hero::after { content:""; background:linear-gradient(90deg,rgba(17,17,14,.40),transparent 74%),linear-gradient(0deg,rgba(13,15,12,.72),transparent 76%); pointer-events:none; }
   .catalog-hero__copy { width:min(100%,108rem); margin-inline:auto; padding:2rem var(--catalog-gutter) clamp(2.4rem,4.6vw,5rem); }
   .catalog-hero__copy p { font-size:clamp(.72rem,.85vw,.84rem); letter-spacing:.075em; font-weight:500; }
   h1 { font-size:clamp(4.5rem,7.8vw,9rem); line-height:.97; margin:.9rem 0 1.5rem; letter-spacing:-.05em; }
@@ -26,10 +52,60 @@
   .catalog-hero__link:hover { border-color:white; }
   @media(max-width:42rem) {
     .catalog-hero { min-height:21rem; height:clamp(21rem,47svh,29rem); }
-    .catalog-hero img { object-position:54% 60%; }
+    .catalog-hero__film { --film-duration: 100s; }
+    [data-frame="hero"] img { object-position:54% 60%; }
     h1 { font-size:clamp(3.7rem,12.5vw,5.25rem); }
     h1 em { display:block; }
     .catalog-hero__copy { padding-bottom:1.65rem; }
     .catalog-hero__copy p { font-size:.67rem; }
   }
+  @keyframes hero-film-left {
+    to { transform:translateX(var(--film-end)); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html[data-motion-ready]) .catalog-hero[data-film-ready] .catalog-hero__film {
+      animation:hero-film-left var(--film-duration) linear infinite;
+      animation-play-state:paused;
+    }
+    :global(html[data-motion-ready]:not([data-motion-paused])) .catalog-hero[data-film-ready][data-in-view] .catalog-hero__film {
+      animation-play-state:running;
+    }
+  }
 </style>
+<script>
+  const hero = document.querySelector<HTMLElement>('.catalog-hero');
+  const film = hero?.querySelector<HTMLElement>('.catalog-hero__film');
+  const template = hero?.querySelector<HTMLTemplateElement>('[data-following-frames]');
+  if (hero && film && template) {
+    const root = document.documentElement;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let inView = false;
+
+    const sync = () => {
+      const visible = inView && !document.hidden;
+      hero.toggleAttribute('data-in-view', visible);
+      if (!visible || !motion.matches || !root.hasAttribute('data-motion-ready') ||
+          root.hasAttribute('data-motion-paused') || !template.content.childElementCount) return;
+
+      const frames = Array.from(template.content.querySelectorAll('img'));
+      film.append(template.content);
+      Promise.all(frames.map(image => image.decode()))
+        .then(() => hero.setAttribute('data-film-ready', ''))
+        .catch(() => { /* Keep the cover if a photograph cannot load. */ });
+    };
+
+    // Load the additional photographs after the first frame is painted.
+    const cover = film.querySelector('img')!;
+    cover.decode().then(() => requestAnimationFrame(() => {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      }).observe(hero);
+      new MutationObserver(sync).observe(root, {
+        attributes:true, attributeFilter:['data-motion-ready', 'data-motion-paused'],
+      });
+      motion.addEventListener('change', sync);
+      document.addEventListener('visibilitychange', sync);
+    })).catch(() => {});
+  }
+</script>

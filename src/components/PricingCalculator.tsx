@@ -590,8 +590,10 @@ export default function PricingCalculator() {
                   <div className="mt-6 grid gap-6 sm:grid-cols-3">
                     {matchedRealizations.map((item) => (
                       <div key={item.image} className="border-b border-hairline pb-4">
-                        <img src={`/images/katalog/${item.image}-480.webp`} alt={item.alt} loading="lazy"
-                          className="mb-3 aspect-[4/3] w-full object-cover" width="480" height="360" />
+                        <div className="photo-frame mb-3">
+                          <img src={`/images/katalog/${item.image}-480.webp`} alt={item.alt} loading="lazy"
+                            className="aspect-[4/3] w-full object-cover" width="480" height="360" />
+                        </div>
                         <p className="text-[11px] tracking-[0.14em] uppercase text-bronze">
                           {item.categoryLabel}
                         </p>
@@ -730,7 +732,7 @@ export default function PricingCalculator() {
 
           {/* Prawa kolumna: stałe podsumowanie i widełki brutto na żywo (desktop) */}
           <aside className="lg:col-span-5">
-            <div className="border border-hairline bg-limestone-alt p-8 lg:sticky lg:top-24">
+            <div className="border border-hairline bg-limestone-alt p-8 lg:sticky lg:top-[calc(var(--site-header-height)+1rem)]">
               <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
                 Podsumowanie na żywo
               </p>

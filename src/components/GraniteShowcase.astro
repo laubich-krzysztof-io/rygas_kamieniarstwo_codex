@@ -20,7 +20,7 @@ const finishes = [
     </div>
     <div class="tone-grid" role="group" aria-label="Filtruj granity według tonacji">
       {tones.map(tone => <button class="tone-card" type="button" aria-pressed="false" aria-controls="stone-list" data-tone={tone.id}>
-        <span class="tone-image"><img src={`/images/katalog/${tone.image}-480.webp`} loading="lazy" alt="" width="480" height="250" /><span class="stone-finish-overlay"></span></span>
+        <span class="tone-image photo-frame"><img src={`/images/katalog/${tone.image}-480.webp`} loading="lazy" alt="" width="480" height="250" /><span class="stone-finish-overlay"></span></span>
         <span class="tone-caption"><span>{tone.label}</span><span class="tone-indicator" aria-hidden="true"></span></span>
       </button>)}
     </div>

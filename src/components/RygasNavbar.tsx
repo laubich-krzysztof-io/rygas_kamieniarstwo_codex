@@ -16,7 +16,7 @@ export default function RygasNavbar({ mobile, pathname }: Props) {
               const href = `/oferta/${slug}/`;
               return (
                 <a className="catalog-nav-tile" href={href} key={slug} aria-current={pathname.replace(/\/$/, '') === href.slice(0, -1) ? 'page' : undefined}>
-                  <span className="catalog-nav-photo">
+                  <span className="catalog-nav-photo photo-frame">
                     <img src={`/images/katalog/${image}-480.webp`} alt="" loading="lazy" decoding="async" width="480" height="320" />
                   </span>
                   <span className="catalog-nav-caption">{title}<span aria-hidden="true">↗</span></span>

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./photo-motion.css";
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
@@ -16,10 +17,15 @@
 }
 
 @layer base {
-  :root { --catalog-gutter: clamp(1.05rem, 3.75vw, 4.75rem); }
+  :root {
+    --catalog-gutter: clamp(1.05rem, 3.75vw, 4.75rem);
+    --demo-bar-height: 2rem;
+    --mast-height: 3.9rem;
+    --site-header-height: calc(var(--demo-bar-height) + var(--mast-height) + 1px);
+  }
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 73px;
+    scroll-padding-top: calc(var(--site-header-height) + .55rem);
     background-color: var(--color-limestone);
     color: #141414;
     font-family: var(--font-sans);
@@ -73,12 +79,8 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 40rem) {
-  html { scroll-padding-top: 83px; }
-}
-
-@media (min-width: 48rem) {
-  html { scroll-padding-top: 93px; }
+@media (min-width: 56rem) {
+  :root { --mast-height: 4.75rem; }
 }
 
 /* Subtelne architektoniczne tło wideo fallback (Margraf-inspired) */

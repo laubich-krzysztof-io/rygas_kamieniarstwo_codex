@@ -32,7 +32,9 @@ export default function GallerySection() {
       </div>
       <div className="gallery-grid">
         {items.map(item => <button type="button" className="gallery-card" key={item.image} aria-haspopup="dialog" onClick={() => setSelected(item)}>
-          <img src={`/images/katalog/${item.image}-480.webp`} srcSet={`/images/katalog/${item.image}-480.webp 480w, /images/katalog/${item.image}-960.webp 960w`} sizes="(max-width: 760px) 94vw, 37vw" width="480" height="340" loading="lazy" alt={item.alt} />
+          <span className="photo-frame">
+            <img src={`/images/katalog/${item.image}-480.webp`} srcSet={`/images/katalog/${item.image}-480.webp 480w, /images/katalog/${item.image}-960.webp 960w`} sizes="(max-width: 760px) 94vw, 37vw" width="480" height="340" loading="lazy" alt={item.alt} />
+          </span>
           <span className="gallery-caption"><span><small>{item.categoryLabel}</small><strong>{item.title}</strong></span><span className="gallery-expand" aria-hidden="true">＋</span></span>
         </button>)}
       </div>
@@ -40,7 +42,7 @@ export default function GallerySection() {
       {selected && <dialog ref={dialog} className="inspiration-dialog" aria-labelledby="inspiration-title" onCancel={event => {event.preventDefault(); close();}} onClick={event => {if (event.target === event.currentTarget) close();}}>
         <div>
           <div className="inspiration-dialog__head"><span>{selected.categoryLabel} · Inspiracja</span><button aria-label="Zamknij podgląd" onClick={close}>×</button></div>
-          <img src={`/images/katalog/${selected.image}-960.webp`} alt={selected.alt} />
+          <div className="photo-frame photo-frame--full"><img src={`/images/katalog/${selected.image}-960.webp`} alt={selected.alt} /></div>
           <div className="inspiration-dialog__copy">
             <h3 id="inspiration-title">{selected.title}</h3><p>{selected.description}</p>
             <a className="catalog-inline" href="#wycena" onClick={() => {

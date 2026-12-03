@@ -9,7 +9,18 @@ import { CATEGORIES } from '../data/catalog';
       <nav aria-label="Oferta w stopce">{CATEGORIES.map(c => <a href={`/oferta/${c.slug}/`}>{c.title}</a>)}</nav>
       <nav aria-label="Pracownia w stopce"><a href="/#granity">Wzornik granitu</a><a href="/#realizacje">Inspiracje</a><a href="/#wycena">Wstępna wycena</a><a href="/#kontakt">Kontakt i dojazd</a><a href={COMPANY.phoneHref}>{COMPANY.phone}</a></nav>
     </div>
-    <div class="catalog-footer__credits"><span>© {new Date().getFullYear()} Kamieniarstwo Marcin Rygas</span><a href="/images/katalog/autorzy.html">Autorzy fotografii</a></div>
+    <div class="catalog-footer__notices">
+      <div>
+        <h2>O wersji demonstracyjnej</h2>
+        <p>Zdjęcia pokazują przykładowe zastosowania kamienia. Wyceny kalkulatora są orientacyjne, a odpowiedzi doradcy AI mają charakter informacyjny. Dobór materiału, cenę i termin realizacji potwierdza pracownia.</p>
+        <p>Formularz demo wyświetla podsumowanie tylko na ekranie. Aby przekazać zapytanie pracowni, <a href={COMPANY.phoneHref}>zadzwoń pod {COMPANY.phone}</a>.</p>
+      </div>
+      <div>
+        <h2>Projekt strony</h2>
+        <p class="catalog-footer__signature">© {new Date().getFullYear()} Krzysztof Laubich. Wszelkie prawa zastrzeżone.</p>
+        <a href="/images/katalog/autorzy.html">Autorzy i licencja fotografii</a>
+      </div>
+    </div>
   </div>
 </footer>
 <style>
@@ -19,6 +30,11 @@ import { CATEGORIES } from '../data/catalog';
  .catalog-footer__grid p { font-size:.88rem; line-height:1.6; margin-top:.8rem; color:#d5d9d3; }
  nav { display:flex; flex-direction:column; align-items:flex-start; } nav a { padding-block:.4rem; font-size:.9rem; }
  a:hover { text-decoration:underline; text-underline-offset:.2em; }
- .catalog-footer__credits { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; padding-top:1.25rem; margin-top:2.75rem; border-top:1px solid #fff4; font-size:.74rem; color:#d5d9d3; }
+ .catalog-footer__notices { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1.4rem clamp(2rem,7vw,7.5rem); padding-top:1.6rem; margin-top:2.75rem; border-top:1px solid #fff4; color:#d5d9d3; font-size:.83rem; line-height:1.6; }
+ .catalog-footer__notices h2 { color:#f7f8f4; font:600 .85rem/1.5 var(--font-sans); letter-spacing:normal; }
+ .catalog-footer__notices p { max-width:67ch; margin-block:.45rem; }
+ .catalog-footer__signature { color:#f7f8f4; }
+ .catalog-footer__notices a { text-decoration:underline; text-underline-offset:.2em; }
+ @media(max-width:45rem) { .catalog-footer__notices { grid-template-columns:minmax(0,1fr); } }
  @media(max-width:45rem) { .catalog-footer__grid { grid-template-columns:1fr 1fr; gap:1.5rem; } .catalog-footer__grid > div { grid-column:1/-1; } }
 </style>

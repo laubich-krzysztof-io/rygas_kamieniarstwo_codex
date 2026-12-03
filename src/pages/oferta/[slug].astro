@@ -34,7 +34,9 @@ const srcSet = (image: string) => [480, 960, 1600].map((width) => `${imageUrl(im
     </header>
 
     <figure class="opening-image detail-width">
-      <img src={imageUrl(category.image, 960)} srcset={srcSet(category.image)} sizes="(max-width: 700px) 100vw, 94vw" alt={category.alt} fetchpriority="high" />
+      <div class="photo-frame">
+        <img src={imageUrl(category.image, 960)} srcset={srcSet(category.image)} sizes="(max-width: 700px) 100vw, 94vw" alt={category.alt} fetchpriority="high" />
+      </div>
       <figcaption>Inspiracja <span aria-hidden="true">/</span> {category.title}</figcaption>
     </figure>
 
@@ -52,7 +54,9 @@ const srcSet = (image: string) => [480, 960, 1600].map((width) => `${imageUrl(im
         <a class="detail-link" href="/#granity">Zobacz wzornik granitu <span aria-hidden="true">→</span></a>
       </div>
       <figure class="detail-photo">
-        <img src={imageUrl(details.detailImage, 480)} srcset={srcSet(details.detailImage)} sizes="(min-width: 800px) 43vw, 92vw" alt={details.detailAlt} loading="lazy" decoding="async" />
+        <div class="photo-frame">
+          <img src={imageUrl(details.detailImage, 480)} srcset={srcSet(details.detailImage)} sizes="(min-width: 800px) 43vw, 92vw" alt={details.detailAlt} loading="lazy" decoding="async" />
+        </div>
         <figcaption>{details.photoCaption}</figcaption>
       </figure>
     </section>

@@ -1,5 +1,6 @@
 ---
 import RygasNavbar from './RygasNavbar';
+import DemoBanner from './DemoBanner.astro';
 import { COMPANY } from '../data/company';
 import '../styles/catalog-navigation.css';
 
@@ -9,6 +10,7 @@ const {quoteHref = '/#wycena', quoteLabel = 'Wstępna wycena'} = Astro.props;
 ---
 
 <header class="catalog-nav" data-catalog-nav>
+  <DemoBanner />
   <div class="catalog-nav-bar">
     <a class="catalog-nav-brand" href="/" aria-label={`${COMPANY.fullName} — strona główna`}>
       <img src="/images/logo-rygas-clean.png" alt="" width="301" height="88" />

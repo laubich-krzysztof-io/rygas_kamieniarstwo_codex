@@ -1,0 +1,91 @@
+---
+const message = 'Wersja demonstracyjna';
+const repeats = Array.from({ length: 5 });
+---
+
+<div class="demo-band">
+  <div class="demo-band__viewport">
+    <span class="demo-band__message">{message}</span>
+    <div class="demo-band__track" aria-hidden="true">
+      {[0, 1].map(() => (
+        <div class="demo-band__group">
+          {repeats.map(() => <span>{message}</span>)}
+        </div>
+      ))}
+    </div>
+  </div>
+  <button type="button" class="demo-band__toggle" data-motion-toggle
+    aria-label="Pauza animacji strony" aria-pressed="false" title="Wstrzymaj animacje">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path class="pause-icon" d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
+      <path class="play-icon" d="M4.5 2.5v11l8-5.5z" />
+    </svg>
+  </button>
+</div>
+
+<style>
+  .demo-band {
+    display:flex; align-items:stretch; height:var(--demo-bar-height);
+    color:#f5f6ef; background:#303930; font-size:.72rem;
+    font-weight:500; line-height:1; letter-spacing:.09em;
+  }
+  .demo-band__viewport { display:grid; align-items:center; flex:1; min-width:0; overflow:hidden; }
+  .demo-band__message { text-align:center; }
+  .demo-band__track, .demo-band__toggle, .play-icon { display:none; }
+  .demo-band__group {
+    display:flex; flex:none; align-items:center; justify-content:space-around;
+    width:max-content; min-width:100vw;
+  }
+  .demo-band__group span { display:inline-flex; align-items:center; justify-content:space-around; min-width:15rem; flex:1; white-space:nowrap; }
+  .demo-band__group span::after { content:""; width:4px; height:4px; background:#bdcbb6; transform:rotate(45deg); }
+  .demo-band__toggle {
+    width:3rem; flex:none; place-items:center; border-left:1px solid #ffffff47; cursor:pointer;
+  }
+  .demo-band__toggle:hover { background:#435044; }
+  .demo-band__toggle:focus-visible { outline:2px solid white; outline-offset:-4px; }
+  :global(html[data-motion-paused]) .pause-icon { display:none; }
+  :global(html[data-motion-paused]) .play-icon { display:block; }
+  @keyframes demo-flow {
+    to { transform:translateX(-50%); }
+  }
+  @media (max-width:30rem) {
+    .demo-band { font-size:.68rem; letter-spacing:.055em; }
+    .demo-band__group span { min-width:9.25rem; }
+  }
+  @media screen and (prefers-reduced-motion:no-preference) {
+    :global(html[data-motion-ready]) .demo-band__message {
+      position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+    }
+    :global(html[data-motion-ready]) .demo-band__track {
+      width:max-content; display:flex; animation:demo-flow 94s linear infinite;
+    }
+    :global(html[data-motion-ready]) .demo-band__toggle { display:grid; }
+    :global(html[data-motion-paused]) .demo-band__track,
+    :global(html[data-page-hidden]) .demo-band__track { animation-play-state:paused; }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+  if (toggle) {
+    const root = document.documentElement;
+    const syncControl = () => {
+      const paused = root.hasAttribute('data-motion-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.title = paused ? 'Wznów animacje' : 'Wstrzymaj animacje';
+    };
+    const syncVisibility = () => root.toggleAttribute('data-page-hidden', document.hidden);
+    toggle.addEventListener('click', () => {
+      const paused = root.toggleAttribute('data-motion-paused');
+      try { sessionStorage.setItem('rygas.motionPaused', String(paused)); } catch {}
+      syncControl();
+    });
+    window.addEventListener('pageshow', () => {
+      try { root.toggleAttribute('data-motion-paused', sessionStorage.getItem('rygas.motionPaused') === 'true'); } catch {}
+      syncControl();
+    });
+    document.addEventListener('visibilitychange', syncVisibility);
+    syncVisibility();
+    syncControl();
+  }
+</script>

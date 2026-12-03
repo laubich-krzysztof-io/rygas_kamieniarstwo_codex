@@ -20,10 +20,17 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <script is:inline>
+      try {
+        document.documentElement.toggleAttribute('data-motion-paused', sessionStorage.getItem('rygas.motionPaused') === 'true');
+      } catch {}
+      document.documentElement.setAttribute('data-motion-ready', '');
+    </script>
     <slot name="head" />
   </head>
   <body class="bg-limestone text-graphite antialiased pb-16 md:pb-0">
     <a href="#tresc" class="skip-main">Przejdź do treści</a>
     <slot />
+    <script>import '../scripts/photo-motion';</script>
   </body>
 </html>

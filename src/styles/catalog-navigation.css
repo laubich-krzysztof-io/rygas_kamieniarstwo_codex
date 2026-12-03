@@ -1,5 +1,4 @@
 .catalog-nav {
-  --mast-height: 4.75rem;
   --mast-gutter: clamp(1.25rem, 3.8vw, 4.5rem);
   --mast-ink: #232622;
   --mast-rule: #dedfd9;
@@ -84,7 +83,7 @@
 .catalog-nav-panel {
   position: absolute;
   inset: 100% 0 auto;
-  max-height: calc(100dvh - var(--mast-height) - 1px);
+  max-height: calc(100dvh - var(--site-header-height));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 1.45rem max(var(--mast-gutter), calc((100% - 108rem) / 2 + var(--mast-gutter))) 1.15rem;
@@ -131,11 +130,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .catalog-nav-quote, .catalog-nav-toggle span { transition: color .18s, background-color .18s, transform .2s; }
-  .catalog-nav-photo img { transition: transform .42s ease; }
-  .catalog-nav-tile:is(:hover,:focus-visible) img { transform: scale(1.04); }
 }
 @media (max-width: 55.999rem) {
-  .catalog-nav { --mast-height: 3.9rem; --mast-gutter: clamp(.85rem, 4vw, 2rem); }
+  .catalog-nav { --mast-gutter: clamp(.85rem, 4vw, 2rem); }
   .catalog-nav-bar { gap: .65rem; }
   .catalog-nav-brand { margin-inline-end: auto; }
   .catalog-nav-brand img { display:block; width:8rem; height:auto; }
@@ -158,10 +155,10 @@
   .catalog-nav-mobile:popover-open {
     display: block;
     position: fixed;
-    inset: calc(var(--mast-height) + 1px) 0 auto;
+    inset: var(--site-header-height) 0 auto;
     margin: 0;
     width: 100%;
-    max-height: calc(100dvh - var(--mast-height) - 1px);
+    max-height: calc(100dvh - var(--site-header-height));
     overflow: auto;
     overscroll-behavior: contain;
     padding: .2rem var(--mast-gutter) 1rem;
@@ -172,7 +169,7 @@
   }
   .catalog-nav-mobile::backdrop {
     background-color: rgb(24 26 22 / 24%);
-    inset-block-start: calc(var(--mast-height) + 1px);
+    inset-block-start: var(--site-header-height);
   }
   .catalog-nav-mobile-links > a, .catalog-nav-mobile-links summary {
     display: flex;

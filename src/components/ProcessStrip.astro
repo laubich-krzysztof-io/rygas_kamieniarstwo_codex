@@ -1,6 +1,6 @@
 <section id="pracownia" class="workshop">
-  <img src="/images/katalog/obrobka-960.webp" srcset="/images/katalog/obrobka-480.webp 480w, /images/katalog/obrobka-960.webp 960w, /images/katalog/obrobka-1600.webp 1600w"
-    sizes="(max-width: 760px) 100vw, 57vw" width="960" height="640" loading="lazy" alt="Szlifowanie powierzchni kamiennej płyty" />
+  <div class="photo-frame"><img src="/images/katalog/obrobka-960.webp" srcset="/images/katalog/obrobka-480.webp 480w, /images/katalog/obrobka-960.webp 960w, /images/katalog/obrobka-1600.webp 1600w"
+    sizes="(max-width: 760px) 100vw, 57vw" width="960" height="640" loading="lazy" alt="Szlifowanie powierzchni kamiennej płyty" /></div>
   <div class="workshop__text">
     <p class="catalog-label">Pasiecznik · Dolny Śląsk</p>
     <h2 class="catalog-title">Pracownia<br/><em>Marcina Rygasa</em></h2>
@@ -11,12 +11,12 @@
 </section>
 <style>
   .workshop { display:grid; grid-template-columns:1.18fr 1fr; background:#252b27; color:#fff; }
-  .workshop > img { width:100%; height:100%; max-height:46rem; min-height:29rem; object-fit:cover; }
+  .workshop .photo-frame img { width:100%; height:100%; max-height:46rem; min-height:29rem; object-fit:cover; }
   .workshop__text { align-self:center; padding:clamp(2rem,5.7vw,7.5rem); }
   .workshop__text h2 { margin:1.1rem 0 1.5rem; }
   .workshop__text > p:not(.catalog-label) { color:#e1e3dd; max-width:38ch; font-size:.95rem; line-height:1.7; }
   .workshop ol { display:flex; flex-wrap:wrap; gap:.3rem 1rem; padding:1.3rem 0; margin-top:.4rem; border-bottom:1px solid #ffffff42; font-size:.78rem; }
   .workshop li + li::before { content:"/"; padding-right:1rem; color:#aab1a9; }
   .workshop a { margin-top:1.25rem; }
-  @media(max-width:47rem) { .workshop { grid-template-columns:1fr; } .workshop > img { height:auto; min-height:0; aspect-ratio:1.72; } .workshop__text { padding:2.1rem var(--catalog-gutter) 2.8rem; } }
+  @media(max-width:47rem) { .workshop { grid-template-columns:1fr; } .workshop .photo-frame img { height:auto; min-height:0; aspect-ratio:1.72; } .workshop__text { padding:2.1rem var(--catalog-gutter) 2.8rem; } }
 </style>
