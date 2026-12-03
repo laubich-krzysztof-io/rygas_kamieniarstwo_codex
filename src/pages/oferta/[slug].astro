@@ -35,7 +35,10 @@ const srcSet = (image: string) => [480, 960, 1600].map((width) => `${imageUrl(im
 
     <figure class="opening-image detail-width">
       <div class="photo-frame">
-        <img src={imageUrl(category.image, 960)} srcset={srcSet(category.image)} sizes="(max-width: 700px) 100vw, 94vw" alt={category.alt} fetchpriority="high" />
+        <picture class="block">
+          <source media="(max-width: 430px)" srcset={imageUrl(category.image, 480)} />
+          <img src={imageUrl(category.image, 960)} srcset={srcSet(category.image)} sizes="min(91vw, 88rem)" alt={category.alt} fetchpriority="high" />
+        </picture>
       </div>
       <figcaption>Inspiracja <span aria-hidden="true">/</span> {category.title}</figcaption>
     </figure>
