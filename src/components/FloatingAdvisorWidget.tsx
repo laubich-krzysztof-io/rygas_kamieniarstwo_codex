@@ -26,6 +26,16 @@ interface Props {
 const formatCurrency = (value: number) =>
   value.toLocaleString('pl-PL').replace(/\s/g, ' ') + ' zł';
 
+function AdvisorMark() {
+  return (
+    <span className="advisor-mark" aria-hidden="true">
+      <span className="advisor-mark__bubble">
+        <span /><span /><span />
+      </span>
+    </span>
+  );
+}
+
 declare global {
   interface Window {
     __rygasCalcContext?: AdvisorContextPayload;
@@ -175,7 +185,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
         aria-controls="advisor-drawer"
         className="advisor-launcher"
       >
-        <span className="advisor-mark" aria-hidden="true" />
+        <AdvisorMark />
         Doradca AI
       </button>
 
@@ -197,7 +207,7 @@ export default function FloatingAdvisorWidget({ categoryPage, quoteHref = '#wyce
         <div className="shrink-0 border-b border-hairline px-4 py-3 sm:px-6 sm:py-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <span className="advisor-mark" aria-hidden="true" />
+              <AdvisorMark />
               <div>
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-bronze">
                   Pracownia Rygas
